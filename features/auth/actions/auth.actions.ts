@@ -1,12 +1,9 @@
 "use server";
 
-import { AuthError } from "next-auth";
-
-
+import { signIn, signOut } from "@/shared/auth/auth";
 import type { ActionResult } from "@/shared/types/action-result";
+import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import { credentialsSchema } from "../schemas/credentials.schema";
-import { signIn , signOut } from "@/shared/auth/auth";
-
 
 type LoginActionResult = ActionResult<{
   redirectTo: string;
@@ -24,12 +21,10 @@ export async function loginAction(input: unknown): Promise<LoginActionResult> {
     };
   }
 
-  const credentials = parsed.data;
-
   try {
     await signIn("credentials", {
-      username: credentials.username,
-      password: credentials.password,
+      username: parsed.data.username,
+      password: parsed.data.password,
       redirect: false,
     });
 
@@ -40,35 +35,12 @@ export async function loginAction(input: unknown): Promise<LoginActionResult> {
       },
     };
   } catch (error) {
-    if (error instanceof AuthError) {
-      if (error.type === "CredentialsSignin") {
-        return {
-          success: false,
-          code: "INVALID_CREDENTIALS",
-          message: "نام کاربری یا رمز عبور اشتباه است",
-        };
-      }
-
-      return {
-        success: false,
-        code: "AUTH_ERROR",
-        message: "ورود به حساب انجام نشد",
-      };
-    }
-
-    console.error("Unexpected login error:", error);
-
-    return {
-      success: false,
-      code: "UNKNOWN_ERROR",
-      message: "خطای غیرمنتظره‌ای رخ داد",
-    };
+    return toActionErrorResult(error);
   }
 }
 
-export async function logOutAction(){
-
+export async function logOutAction() {
   await signOut({
-    redirectTo:"/login"
-  })
+    redirectTo: "/login",
+  });
 }
