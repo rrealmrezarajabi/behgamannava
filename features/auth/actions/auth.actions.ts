@@ -5,7 +5,7 @@ import { AuthError } from "next-auth";
 
 import type { ActionResult } from "@/shared/types/action-result";
 import { credentialsSchema } from "../schemas/credentials.schema";
-import { signIn } from "@/shared/auth/auth";
+import { signIn , signOut } from "@/shared/auth/auth";
 
 
 type LoginActionResult = ActionResult<{
@@ -64,4 +64,11 @@ export async function loginAction(input: unknown): Promise<LoginActionResult> {
       message: "خطای غیرمنتظره‌ای رخ داد",
     };
   }
+}
+
+export async function logOutAction(){
+
+  await signOut({
+    redirectTo:"/login"
+  })
 }
