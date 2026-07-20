@@ -31,10 +31,10 @@ export function AdminHeader({ username }: { username: string }) {
 
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
+          <span className="hidden sm:inline text-sm">{username}</span>
           <Avatar className="h-7 w-7">
             <AvatarFallback>{username.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>
-          <span className="hidden sm:inline text-sm">{username}</span>
         </div>
       </div>
     </header>
