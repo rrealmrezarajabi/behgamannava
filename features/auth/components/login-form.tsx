@@ -15,6 +15,7 @@ import {
   type CredentialsInput,
 } from "@/features/auth/schemas/credentials.schema";
 import { loginAction } from "../actions/auth.actions";
+import { toast } from "sonner";
 
 export function LoginForm() {
   const router = useRouter();
@@ -66,6 +67,7 @@ export function LoginForm() {
     }
 
     router.push(result.data.redirectTo);
+    toast.success("خوش آمدید علی رجبی" , {position:"top-right"})
     router.refresh();
   }
 
