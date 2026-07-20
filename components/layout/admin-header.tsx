@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { AdminSidebar } from "./admin-sidebar";
-import { LogoutButton } from "@/features/auth/components/logout-button";
 
 export function AdminHeader({ username }: { username: string }) {
   return (
@@ -37,7 +36,6 @@ export function AdminHeader({ username }: { username: string }) {
           </Avatar>
           <span className="hidden sm:inline text-sm">{username}</span>
         </div>
-        <LogoutButton />
       </div>
     </header>
   );
