@@ -1,0 +1,27 @@
+export class AppError extends Error {
+  constructor(
+    message: string,
+    public readonly code: string,
+  ) {
+    super(message);
+    this.name = new.target.name;
+  }
+}
+
+export class ValidationError extends AppError {
+  constructor(message = "اطلاعات واردشده معتبر نیست") {
+    super(message, "VALIDATION_ERROR");
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message = "اجازه دسترسی ندارید") {
+    super(message, "UNAUTHORIZED");
+  }
+}
+
+export class InvalidCredentialsError extends AppError {
+  constructor(message = "نام کاربری یا رمز عبور اشتباه است") {
+    super(message, "INVALID_CREDENTIALS");
+  }
+}
