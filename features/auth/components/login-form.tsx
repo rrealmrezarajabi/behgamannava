@@ -67,7 +67,7 @@ export function LoginForm() {
     }
 
     router.push(result.data.redirectTo);
-    toast.success("خوش آمدید علی رجبی" , {position:"top-right"})
+    toast.success("خوش آمدید علی رجبی" , {position:"top-center"})
     router.refresh();
   }
 
