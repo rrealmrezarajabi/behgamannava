@@ -4,7 +4,6 @@ import type { ButtonHTMLAttributes } from "react";
 import { useFormStatus } from "react-dom";
 import { LogOut } from "lucide-react";
 
-
 import { Button } from "@/components/ui/button";
 import { logOutAction } from "../actions/auth.actions";
 
