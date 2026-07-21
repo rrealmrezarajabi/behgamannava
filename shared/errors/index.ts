@@ -25,3 +25,15 @@ export class InvalidCredentialsError extends AppError {
     super(message, "INVALID_CREDENTIALS");
   }
 }
+
+export class DuplicateSlugError extends AppError {
+  constructor(message = "این نام  قبلاً استفاده شده است") {
+    super(message, "DUPLICATE_SLUG");
+  }
+}
+
+export class CategoryInUseError extends AppError {
+  constructor(message = "این دسته‌بندی به محصولی مرتبط است و قابل حذف نیست") {
+    super(message, "CATEGORY_IN_USE");
+  }
+}
