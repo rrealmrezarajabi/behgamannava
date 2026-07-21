@@ -1,10 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-
-
 import type { ActionResult } from "@/shared/types/action-result";
-import { ValidationError } from "@/shared/errors";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import { categorySchema } from "../schemas/category.schema";
 import { createCategory } from "../server/use-cases/create-category";
@@ -22,9 +19,14 @@ export async function createCategoryAction(
   try {
     const parsed = categorySchema.safeParse(input);
 
-    if (!parsed.success) {
-      throw new ValidationError();
-    }
+     if (!parsed.success) {
+       return {
+         success: false,
+         code: "VALIDATION_ERROR",
+         message: "اطلاعات واردشده معتبر نیست",
+         fieldErrors: parsed.error.flatten().fieldErrors,
+       };
+     }
 
     const category = await createCategory(parsed.data);
 
