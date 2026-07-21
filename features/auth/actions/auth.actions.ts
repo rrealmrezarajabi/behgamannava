@@ -10,6 +10,7 @@ type LoginActionResult = ActionResult<{
 }>;
 
 export async function loginAction(input: unknown): Promise<LoginActionResult> {
+  //first it will check the input format to validates it
   const parsed = credentialsSchema.safeParse(input);
 
   if (!parsed.success) {
