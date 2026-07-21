@@ -6,7 +6,7 @@ declare const f2f: {
 
 const transliterator = new f2f();
 
-function generateSlug(name: string): string {
+export function generateSlug(name: string): string {
   const transliterated = transliterator.simplef2f(name);
 
   return transliterated

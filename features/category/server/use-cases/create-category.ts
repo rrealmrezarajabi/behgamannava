@@ -1,7 +1,6 @@
+import { generateSlug } from "@/lib/slug-generator";
 import prisma from "@/shared/db/prisma";
 import { DuplicateSlugError } from "@/shared/errors";
-
-
 
 interface CreateCategoryInput {
   name: string;
