@@ -17,4 +17,5 @@ export const updateCategorySchema = categorySchema.extend({
 });
 
 export type CategoryFormValues = z.infer<typeof categorySchema>;
+export type DeleteCategoryFormValues = z.infer<typeof deleteCategorySchema>;
 export type UpdateCategoryFormValues = z.infer<typeof updateCategorySchema>;

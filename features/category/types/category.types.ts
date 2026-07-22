@@ -1,35 +1,37 @@
-export type CategorySummary = {
-  id: string;
-  name: string;
-  slug: string;
-};
+import type { Category } from "@/app/generated/prisma/client";
+import type { ActionResult } from "@/shared/types/action-result";
+import type {
+  CategoryFormValues,
+  DeleteCategoryFormValues,
+  UpdateCategoryFormValues,
+} from "../schemas/category.schema";
+
+export type CategorySummary = Pick<Category, "id" | "name" | "slug">;
 
 export type CategoryActionData = CategorySummary;
 
-export type DeleteCategoryActionData = {
-  id: string;
-};
+export type DeleteCategoryActionData = DeleteCategoryInput;
 
 export type UpdateCategoryActionData = CategoryActionData;
 
-export type CreateCategoryInput = {
-  name: string;
-};
+export type CreateCategoryActionResult = ActionResult<CategoryActionData>;
 
-export type DeleteCategoryInput = {
-  id: string;
-};
+export type DeleteCategoryActionResult = ActionResult<DeleteCategoryActionData>;
 
-export type UpdateCategoryInput = CreateCategoryInput & {
-  id: string;
-};
+export type UpdateCategoryActionResult = ActionResult<UpdateCategoryActionData>;
 
-export type CategoryTableRow = CategorySummary & {
-  createdAt: Date;
-  _count: {
-    products: number;
+export type CreateCategoryInput = CategoryFormValues;
+
+export type DeleteCategoryInput = DeleteCategoryFormValues;
+
+export type UpdateCategoryInput = UpdateCategoryFormValues;
+
+export type CategoryTableRow = CategorySummary &
+  Pick<Category, "createdAt"> & {
+    _count: {
+      products: number;
+    };
   };
-};
 
 export type CategoryTableProps = {
   categories: CategoryTableRow[];
