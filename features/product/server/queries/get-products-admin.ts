@@ -3,7 +3,7 @@ import "server-only";
 import prisma from "@/shared/db/prisma";
 import { getPublicUrl } from "@/shared/storage/local-storage";
 
-export async function getAdminProducts() {
+export async function getProductsAdmin() {
   const products = await prisma.product.findMany({
     select: {
       id: true,

@@ -1,6 +1,6 @@
 import { getCategoriesAdmin } from "@/features/category";
 import {
-  getAdminProducts,
+  getProductsAdmin,
   ProductCreateDialog,
   ProductTable,
 } from "@/features/product";
@@ -8,7 +8,7 @@ import {
 export default async function AdminProductsPage() {
   const [categories, products] = await Promise.all([
     getCategoriesAdmin(),
-    getAdminProducts(),
+    getProductsAdmin(),
   ]);
 
   return (
