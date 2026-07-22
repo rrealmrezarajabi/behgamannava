@@ -57,13 +57,7 @@ export function CategoryTable({ categories }: CategoryTableProps) {
               </TableCell>
               <TableCell>
                 <div className="flex justify-end gap-2">
-                  <UpdateCategoryDialog
-                    category={{
-                      id: category.id,
-                      name: category.name,
-                      slug: category.slug,
-                    }}
-                  />
+                  <UpdateCategoryDialog category={category} />
                   <DeleteCategoryButton id={category.id} name={category.name} />
                 </div>
               </TableCell>

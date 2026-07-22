@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/shared/types/action-result";
+import type { Category } from "@/app/generated/prisma/client";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import {
   categorySchema,
@@ -13,19 +13,22 @@ import { deleteCategory } from "../server/use-cases/delete-category";
 import { updateCategory } from "../server/use-cases/update-category";
 import type {
   CategoryActionData,
-  DeleteCategoryActionData,
-  UpdateCategoryActionData,
+  CreateCategoryActionResult,
+  DeleteCategoryActionResult,
+  UpdateCategoryActionResult,
 } from "../types";
 
-type CategoryActionResult = ActionResult<CategoryActionData>;
-type DeleteCategoryActionResult = ActionResult<DeleteCategoryActionData>;
-type UpdateCategoryActionResult = ActionResult<UpdateCategoryActionData>;
-
-//create category action
+function toCategoryActionData(category: Category): CategoryActionData {
+  return {
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+  };
+}
 
 export async function createCategoryAction(
   input: unknown,
-): Promise<CategoryActionResult> {
+): Promise<CreateCategoryActionResult> {
   try {
     const parsed = categorySchema.safeParse(input);
 
@@ -44,18 +47,12 @@ export async function createCategoryAction(
 
     return {
       success: true,
-      data: {
-        id: category.id,
-        name: category.name,
-        slug: category.slug,
-      },
+      data: toCategoryActionData(category),
     };
   } catch (error) {
     return toActionErrorResult(error);
   }
 }
-
-//delete category action
 
 export async function deleteCategoryAction(
   input: unknown,
@@ -68,6 +65,7 @@ export async function deleteCategoryAction(
         success: false,
         code: "VALIDATION_ERROR",
         message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
       };
     }
 
@@ -83,8 +81,6 @@ export async function deleteCategoryAction(
     return toActionErrorResult(error);
   }
 }
-
-//update category action
 
 export async function updateCategoryAction(
   input: unknown,
@@ -107,11 +103,7 @@ export async function updateCategoryAction(
 
     return {
       success: true,
-      data: {
-        id: category.id,
-        name: category.name,
-        slug: category.slug,
-      },
+      data: toCategoryActionData(category),
     };
   } catch (error) {
     return toActionErrorResult(error);
