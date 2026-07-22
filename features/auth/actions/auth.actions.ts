@@ -1,15 +1,11 @@
 "use server";
 
 import { signIn, signOut } from "@/shared/auth/auth";
-import type { ActionResult } from "@/shared/types/action-result";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import { credentialsSchema } from "../schemas/credentials.schema";
-import type { LoginActionData } from "../types";
-
-type LoginActionResult = ActionResult<LoginActionData>;
+import type { LoginActionResult } from "../types";
 
 export async function loginAction(input: unknown): Promise<LoginActionResult> {
-  //first it will check the input format to validates it
   const parsed = credentialsSchema.safeParse(input);
 
   if (!parsed.success) {

@@ -1,17 +1,13 @@
 "use client";
 
-import type { ButtonHTMLAttributes } from "react";
 import { useFormStatus } from "react-dom";
 import { LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import type { LogoutButtonProps } from "@/features/auth/types";
 import { logOutAction } from "../actions/auth.actions";
 
-function SubmitButton({
-  className,
-}: {
-  className?: ButtonHTMLAttributes<HTMLButtonElement>["className"];
-}) {
+function SubmitButton({ className }: LogoutButtonProps) {
   const { pending } = useFormStatus();
 
   return (
@@ -29,9 +25,7 @@ function SubmitButton({
 
 export function LogoutButton({
   className,
-}: {
-  className?: ButtonHTMLAttributes<HTMLButtonElement>["className"];
-}) {
+}: LogoutButtonProps) {
   return (
     <form action={logOutAction}>
       <SubmitButton className={className} />
