@@ -1,8 +1,15 @@
 import { getCategoriesAdmin } from "@/features/category";
-import { ProductCreateDialog } from "@/features/product";
+import {
+  getAdminProducts,
+  ProductCreateDialog,
+  ProductTable,
+} from "@/features/product";
 
 export default async function AdminProductsPage() {
-  const categories = await getCategoriesAdmin();
+  const [categories, products] = await Promise.all([
+    getCategoriesAdmin(),
+    getAdminProducts(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -16,6 +23,8 @@ export default async function AdminProductsPage() {
 
         <ProductCreateDialog categories={categories} />
       </div>
+
+      <ProductTable products={products} />
     </div>
   );
 }

@@ -25,6 +25,16 @@ export type ProductCreateDialogProps = {
   categories: ProductCategoryOption[];
 };
 
+export type ProductTableRow = ProductDTO & {
+  imageUrl: string;
+  createdAt: Date;
+  category: ProductCategoryOption;
+};
+
+export type ProductTableProps = {
+  products: ProductTableRow[];
+};
+
 export type ImageUploadValue = {
   imageKey: string;
   previewUrl: string;
