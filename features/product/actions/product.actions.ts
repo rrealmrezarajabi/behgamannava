@@ -1,12 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { auth } from "@/shared/auth/auth";
 import { productSchema } from "@/features/product/schemas/product.schema";
 
 import { createProduct } from "@/features/product/server/use-cases/create-product";
 import type { ActionResult } from "@/shared/types/action-result";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
-import { ProductDTO } from "../types/prosuct.types";
+import type { ProductDTO } from "../types";
 
 export async function createProductAction(
   input: unknown,
@@ -34,6 +35,8 @@ export async function createProductAction(
 
   try {
     const product = await createProduct(parsed.data);
+
+    revalidatePath("/admin/products");
 
     return {
       success: true,
