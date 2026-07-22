@@ -33,7 +33,7 @@ model Product {
   id          String   @id @default(cuid())
   title       String
   slug        String   @unique
-  description String
+  description String?
   price       Int
   imageKey    String
   categoryId  String
@@ -43,5 +43,4 @@ model Product {
 
   @@index([categoryId])
 }
-
 

@@ -33,7 +33,7 @@ export async function updateProduct(input: UpdateProductInput) {
     data: {
       title: input.title,
       slug,
-      description: input.description,
+      description: input.description || null,
       price: input.price,
       categoryId: input.categoryId,
       imageKey: input.imageKey,

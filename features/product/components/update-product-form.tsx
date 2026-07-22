@@ -54,7 +54,7 @@ export function UpdateProductForm({
     defaultValues: {
       id: product.id,
       title: product.title,
-      description: product.description,
+      description: product.description ?? "",
       price: product.price,
       categoryId: product.categoryId,
       imageKey: product.imageKey,
@@ -65,7 +65,7 @@ export function UpdateProductForm({
     reset({
       id: product.id,
       title: product.title,
-      description: product.description,
+      description: product.description ?? "",
       price: product.price,
       categoryId: product.categoryId,
       imageKey: product.imageKey,

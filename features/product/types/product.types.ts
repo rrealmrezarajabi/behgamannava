@@ -1,14 +1,15 @@
 export type CreateProductInput = {
   title: string;
-  description: string;
+  description?: string;
   price: number;
   categoryId: string;
   imageKey: string;
 };
 
-export type ProductDTO = CreateProductInput & {
+export type ProductDTO = Omit<CreateProductInput, "description"> & {
   id: string;
   slug: string;
+  description: string | null;
 };
 
 export type ProductCategoryOption = {

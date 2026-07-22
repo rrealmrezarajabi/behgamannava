@@ -20,7 +20,7 @@ export async function createProduct(input: CreateProductInput) {
     data: {
       title: input.title,
       slug,
-      description: input.description,
+      description: input.description || null,
       price: input.price,
       categoryId: input.categoryId,
       imageKey: input.imageKey,

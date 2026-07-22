@@ -6,7 +6,7 @@ export const productSchema = z.object({
     .trim()
     .min(2, "عنوان محصول باید حداقل ۲ کاراکتر باشد")
     .max(120, "عنوان محصول نباید بیشتر از ۱۲۰ کاراکتر باشد"),
-  description: z.string().trim().min(1, "توضیحات الزامی است"),
+  description: z.string().trim().optional(),
   price: z
     .number({ error: "قیمت باید عدد باشد" })
     .int("قیمت باید عدد صحیح باشد")

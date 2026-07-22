@@ -60,7 +60,7 @@ export function ProductTable({ categories, products }: ProductTableProps) {
                   <div className="min-w-0">
                     <p className="truncate font-medium">{product.title}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {product.description}
+                      {product.description || "بدون توضیحات"}
                     </p>
                   </div>
                 </div>
