@@ -67,7 +67,6 @@ export function UpdateCategoryForm({
 
     toast.success("دسته‌بندی با موفقیت ویرایش شد", {
       description: result.data.name,
-      position: "top-center",
     });
     onUpdated?.(result.data);
     router.refresh();

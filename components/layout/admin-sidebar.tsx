@@ -10,8 +10,15 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex h-full flex-col gap-1 p-4">
-      <div className="flex flex-col gap-1">
+    <nav className="flex h-full flex-col gap-6 p-6">
+      <div className="space-y-1 border-b border-sidebar-border pb-6">
+        <p className="text-lg font-semibold text-sidebar-foreground">
+          بهگامان نواگستر صبا
+        </p>
+        <p className="text-xs text-muted-foreground">پنل مدیریت</p>
+      </div>
+
+      <div className="flex flex-col gap-2">
         {adminNavItems.map((item) => {
           const isActive =
             item.href === "/admin"
@@ -23,10 +30,10 @@ export function AdminSidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm shadow-primary/20"
+                  : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               )}
             >
               <item.icon className="h-4 w-4" />
@@ -36,8 +43,8 @@ export function AdminSidebar() {
         })}
       </div>
 
-      <div className="mt-auto border-t pt-4">
-        <LogoutButton className="h-auto w-full justify-start gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive" />
+      <div className="mt-auto border-t border-sidebar-border pt-4">
+        <LogoutButton className="h-11 w-full justify-start gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive" />
       </div>
     </nav>
   );

@@ -57,7 +57,6 @@ export function CreateCategoryForm({ onCreated }: CreateCategoryFormProps) {
     reset();
     toast.success("دسته‌بندی با موفقیت ساخته شد", {
       description: result.data.name,
-      position: "top-center",
     });
     onCreated?.(result.data);
     router.refresh();

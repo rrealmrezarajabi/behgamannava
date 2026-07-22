@@ -102,7 +102,6 @@ export function UpdateProductForm({
 
     toast.success("محصول با موفقیت ویرایش شد", {
       description: result.data.title,
-      position: "top-center",
     });
     onUpdated?.(result.data);
     router.refresh();

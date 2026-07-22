@@ -83,7 +83,6 @@ export function CreateProductForm({
     setPreviewUrl("");
     toast.success("محصول با موفقیت ساخته شد", {
       description: result.data.title,
-      position: "top-center",
     });
     onCreated?.(result.data);
     router.refresh();

@@ -8,7 +8,7 @@ import { AdminSidebar } from "./admin-sidebar";
 
 export function AdminHeader({ username }: { username: string }) {
   return (
-    <header className="flex h-14 items-center justify-between border-b px-4">
+    <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
       <Sheet>
         <SheetTrigger
           render={
@@ -22,18 +22,27 @@ export function AdminHeader({ username }: { username: string }) {
         >
           <Menu className="h-5 w-5" />
         </SheetTrigger>
-        <SheetContent side="right" className="w-64 p-0">
+        <SheetContent side="right" className="dark w-[280px] border-sidebar-border bg-sidebar p-0">
           <AdminSidebar />
         </SheetContent>
       </Sheet>
 
-      <span className="hidden md:block font-semibold">پنل مدیریت بهگمان</span>
+      <div className="hidden md:block">
+        <p className="text-base font-semibold">پنل مدیریت بهگامان</p>
+        <p className="text-xs text-muted-foreground">
+          مدیریت محتوا، محصولات و پیام‌ها
+        </p>
+      </div>
 
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline text-sm">{username}</span>
-          <Avatar className="h-7 w-7">
-            <AvatarFallback>{username.charAt(0).toUpperCase()}</AvatarFallback>
+          <span className="hidden text-sm text-muted-foreground sm:inline">
+            {username}
+          </span>
+          <Avatar className="size-9 border border-border">
+            <AvatarFallback className="bg-muted text-sm text-foreground">
+              {username.charAt(0).toUpperCase()}
+            </AvatarFallback>
           </Avatar>
         </div>
       </div>

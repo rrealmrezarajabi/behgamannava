@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { LockKeyhole, LogIn } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -60,18 +61,21 @@ export function LoginForm() {
     }
 
     router.push(result.data.redirectTo);
-    toast.success("خوش آمدید علی رجبی", { position: "top-center" });
+    toast.success("خوش آمدید علی رجبی");
     router.refresh();
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>ورود ادمین</CardTitle>
+    <Card className="w-full border-border bg-card shadow-2xl shadow-slate-950/30">
+      <CardHeader className="gap-2 text-center">
+        <p className="text-sm font-semibold text-highlight">
+          بهگامان نواگستر صبا
+        </p>
+        <CardTitle className="text-2xl font-semibold">ورود ادمین</CardTitle>
       </CardHeader>
 
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div className="space-y-1">
             <Input
               placeholder="نام کاربری"
@@ -87,14 +91,18 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-1">
-            <Input
-              type="password"
-              placeholder="رمز عبور"
-              autoComplete="current-password"
-              aria-invalid={Boolean(errors.password)}
-              {...register("password")}
-              disabled={isSubmitting}
-            />
+            <div className="relative">
+              <LockKeyhole className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="password"
+                placeholder="رمز عبور"
+                autoComplete="current-password"
+                aria-invalid={Boolean(errors.password)}
+                className="pr-10"
+                {...register("password")}
+                disabled={isSubmitting}
+              />
+            </div>
 
             {errors.password?.message && (
               <p className="text-sm text-red-500">{errors.password.message}</p>
@@ -108,6 +116,7 @@ export function LoginForm() {
           )}
 
           <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <LogIn data-icon="inline-start" />
             {isSubmitting ? "در حال ورود..." : "ورود"}
           </Button>
         </form>
