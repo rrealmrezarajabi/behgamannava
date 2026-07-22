@@ -18,20 +18,13 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  productFieldNames,
   updateProductSchema,
   type UpdateProductFormValues,
 } from "@/features/product/schemas/product.schema";
 import type { UpdateProductFormProps } from "@/features/product/types";
 import { updateProductAction } from "../actions/product.actions";
 import { ImageUpload } from "./image-upload";
-
-const productFields = [
-  "title",
-  "description",
-  "price",
-  "categoryId",
-  "imageKey",
-] as const;
 
 export function UpdateProductForm({
   categories,
@@ -89,7 +82,7 @@ export function UpdateProductForm({
       const fieldErrors = result.fieldErrors;
 
       if (fieldErrors) {
-        for (const field of productFields) {
+        for (const field of productFieldNames) {
           const message = fieldErrors[field]?.[0];
 
           if (message) {

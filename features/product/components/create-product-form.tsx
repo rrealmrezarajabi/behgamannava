@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  productFieldNames,
   productSchema,
   type ProductFormValues,
 } from "@/features/product/schemas/product.schema";
@@ -60,15 +61,7 @@ export function CreateProductForm({
       const fieldErrors = result.fieldErrors;
 
       if (fieldErrors) {
-        const fields = [
-          "title",
-          "description",
-          "price",
-          "categoryId",
-          "imageKey",
-        ] as const;
-
-        for (const field of fields) {
+        for (const field of productFieldNames) {
           const message = fieldErrors[field]?.[0];
 
           if (message) {

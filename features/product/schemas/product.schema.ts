@@ -24,4 +24,13 @@ export const updateProductSchema = productSchema.extend({
 });
 
 export type ProductFormValues = z.infer<typeof productSchema>;
+export type DeleteProductFormValues = z.infer<typeof deleteProductSchema>;
 export type UpdateProductFormValues = z.infer<typeof updateProductSchema>;
+
+export const productFieldNames = [
+  "title",
+  "description",
+  "price",
+  "categoryId",
+  "imageKey",
+] as const satisfies readonly (keyof ProductFormValues)[];

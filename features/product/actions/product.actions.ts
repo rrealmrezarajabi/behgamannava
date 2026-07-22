@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { Product } from "@/app/generated/prisma/client";
 import { auth } from "@/shared/auth/auth";
 import {
   deleteProductSchema,
@@ -11,17 +12,29 @@ import {
 import { createProduct } from "@/features/product/server/use-cases/create-product";
 import { deleteProduct } from "@/features/product/server/use-cases/delete-product";
 import { updateProduct } from "@/features/product/server/use-cases/update-product";
-import type { ActionResult } from "@/shared/types/action-result";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import type {
-  DeleteProductActionData,
+  DeleteProductActionResult,
   ProductDTO,
-  UpdateProductActionData,
+  ProductActionResult,
+  UpdateProductActionResult,
 } from "../types";
+
+function toProductDTO(product: Product): ProductDTO {
+  return {
+    id: product.id,
+    title: product.title,
+    slug: product.slug,
+    description: product.description,
+    price: product.price,
+    imageKey: product.imageKey,
+    categoryId: product.categoryId,
+  };
+}
 
 export async function createProductAction(
   input: unknown,
-): Promise<ActionResult<ProductDTO>> {
+): Promise<ProductActionResult> {
   const session = await auth();
 
   if (!session?.user) {
@@ -50,15 +63,7 @@ export async function createProductAction(
 
     return {
       success: true,
-      data: {
-        id: product.id,
-        title: product.title,
-        slug: product.slug,
-        description: product.description,
-        price: product.price,
-        imageKey: product.imageKey,
-        categoryId: product.categoryId,
-      },
+      data: toProductDTO(product),
     };
   } catch (error) {
     return toActionErrorResult(error);
@@ -67,7 +72,7 @@ export async function createProductAction(
 
 export async function deleteProductAction(
   input: unknown,
-): Promise<ActionResult<DeleteProductActionData>> {
+): Promise<DeleteProductActionResult> {
   const session = await auth();
 
   if (!session?.user) {
@@ -105,7 +110,7 @@ export async function deleteProductAction(
 
 export async function updateProductAction(
   input: unknown,
-): Promise<ActionResult<UpdateProductActionData>> {
+): Promise<UpdateProductActionResult> {
   const session = await auth();
 
   if (!session?.user) {
@@ -134,15 +139,7 @@ export async function updateProductAction(
 
     return {
       success: true,
-      data: {
-        id: product.id,
-        title: product.title,
-        slug: product.slug,
-        description: product.description,
-        price: product.price,
-        imageKey: product.imageKey,
-        categoryId: product.categoryId,
-      },
+      data: toProductDTO(product),
     };
   } catch (error) {
     return toActionErrorResult(error);

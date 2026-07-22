@@ -1,21 +1,29 @@
-export type CreateProductInput = {
-  title: string;
-  description?: string;
-  price: number;
-  categoryId: string;
-  imageKey: string;
-};
+import type { Category, Product } from "@/app/generated/prisma/client";
+import type { ActionResult } from "@/shared/types/action-result";
+import type {
+  DeleteProductFormValues,
+  ProductFormValues,
+  UpdateProductFormValues,
+} from "../schemas/product.schema";
 
-export type ProductDTO = Omit<CreateProductInput, "description"> & {
-  id: string;
-  slug: string;
-  description: string | null;
-};
+export type CreateProductInput = ProductFormValues;
 
-export type ProductCategoryOption = {
-  id: string;
-  name: string;
-};
+export type DeleteProductInput = DeleteProductFormValues;
+
+export type UpdateProductInput = UpdateProductFormValues;
+
+export type ProductDTO = Pick<
+  Product,
+  | "id"
+  | "title"
+  | "slug"
+  | "description"
+  | "price"
+  | "categoryId"
+  | "imageKey"
+>;
+
+export type ProductCategoryOption = Pick<Category, "id" | "name">;
 
 export type CreateProductFormProps = {
   categories: ProductCategoryOption[];
@@ -26,30 +34,26 @@ export type ProductCreateDialogProps = {
   categories: ProductCategoryOption[];
 };
 
-export type ProductTableRow = ProductDTO & {
-  imageUrl: string;
-  createdAt: Date;
-  category: ProductCategoryOption;
-};
+export type ProductTableRow = ProductDTO &
+  Pick<Product, "createdAt"> & {
+    imageUrl: string;
+    category: ProductCategoryOption;
+  };
 
 export type ProductTableProps = {
   categories: ProductCategoryOption[];
   products: ProductTableRow[];
 };
 
-export type DeleteProductInput = {
-  id: string;
-};
-
-export type UpdateProductInput = CreateProductInput & {
-  id: string;
-};
-
-export type DeleteProductActionData = {
-  id: string;
-};
+export type DeleteProductActionData = DeleteProductInput;
 
 export type UpdateProductActionData = ProductDTO;
+
+export type ProductActionResult = ActionResult<ProductDTO>;
+
+export type DeleteProductActionResult = ActionResult<DeleteProductActionData>;
+
+export type UpdateProductActionResult = ActionResult<UpdateProductActionData>;
 
 export type DeleteProductButtonProps = {
   id: string;
@@ -79,15 +83,6 @@ export type ImageUploadProps = {
   onChange: (value: ImageUploadValue | null) => void;
 };
 
-export type UploadResponse =
-  | {
-      success: true;
-      data: {
-        imageKey: string;
-      };
-    }
-  | {
-      success: false;
-      code: string;
-      message: string;
-    };
+export type ProductUploadData = Pick<ProductDTO, "imageKey">;
+
+export type UploadResponse = ActionResult<ProductUploadData>;

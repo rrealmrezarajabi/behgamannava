@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import type { UploadResponse } from "@/features/product/types";
 import { auth } from "@/shared/auth/auth";
 import { saveFile } from "@/shared/storage/local-storage";
 
@@ -11,7 +12,11 @@ export async function POST(request: Request) {
 
   if (!session?.user) {
     return NextResponse.json(
-      { success: false, code: "UNAUTHORIZED", message: "اجازه دسترسی ندارید" },
+      {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      } satisfies UploadResponse,
       { status: 401 },
     );
   }
@@ -27,7 +32,7 @@ export async function POST(request: Request) {
         success: false,
         code: "VALIDATION_ERROR",
         message: "فایلی ارسال نشده است",
-      },
+      } satisfies UploadResponse,
       { status: 400 },
     );
   }
@@ -38,7 +43,7 @@ export async function POST(request: Request) {
         success: false,
         code: "VALIDATION_ERROR",
         message: "فرمت فایل مجاز نیست",
-      },
+      } satisfies UploadResponse,
       { status: 400 },
     );
   }
@@ -49,7 +54,7 @@ export async function POST(request: Request) {
         success: false,
         code: "VALIDATION_ERROR",
         message: "حجم فایل نباید بیشتر از ۵ مگابایت باشد",
-      },
+      } satisfies UploadResponse,
       { status: 400 },
     );
   }
@@ -63,14 +68,14 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       data: { imageKey },
-    });
+    } satisfies UploadResponse);
   } catch {
     return NextResponse.json(
       {
         success: false,
         code: "STORAGE_ERROR",
         message: "ذخیره‌سازی فایل ناموفق بود",
-      },
+      } satisfies UploadResponse,
       { status: 500 },
     );
   }
