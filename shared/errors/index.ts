@@ -37,3 +37,9 @@ export class CategoryInUseError extends AppError {
     super(message, "CATEGORY_IN_USE");
   }
 }
+
+export class StorageError extends AppError {
+  constructor(message = "خطا در ذخیره‌سازی فایل") {
+    super(message, "STORAGE_ERROR");
+  }
+}
