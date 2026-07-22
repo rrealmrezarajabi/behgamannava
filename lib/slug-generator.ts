@@ -1,10 +1,6 @@
-declare const f2f: {
-  new (): {
-    simplef2f(value: string): string;
-  };
-};
+import F2F from "f2f";
 
-const transliterator = new f2f();
+const transliterator = new F2F();
 
 export function generateSlug(name: string): string {
   const transliterated = transliterator.simplef2f(name);

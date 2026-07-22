@@ -1,6 +1,10 @@
 import { CategoryCreateDialog } from "@/features/category/components/category-create-dialog";
+import { CategoryTable } from "@/features/category/components/category-table";
+import { getCategoriesAdmin } from "@/features/category/server/queries/get-categories-admin";
 
-export default function AdminCategoriesPage() {
+export default async function AdminCategoriesPage() {
+  const categories = await getCategoriesAdmin();
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
@@ -13,6 +17,8 @@ export default function AdminCategoriesPage() {
 
         <CategoryCreateDialog />
       </div>
+
+      <CategoryTable categories={categories} />
     </div>
   );
 }
