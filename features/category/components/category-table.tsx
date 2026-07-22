@@ -7,6 +7,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { DeleteCategoryButton } from "@/features/category/components/delete-category-button";
 
 interface CategoryRow {
   id: string;
@@ -59,7 +60,7 @@ export function CategoryTable({ categories }: CategoryTableProps) {
                 </Badge>
               </TableCell>
               <TableCell className="text-left">
-                {/* دکمه‌های ویرایش/حذف در قدم بعدی اضافه می‌شوند */}
+                <DeleteCategoryButton id={category.id} name={category.name} />
               </TableCell>
             </TableRow>
           ))}
