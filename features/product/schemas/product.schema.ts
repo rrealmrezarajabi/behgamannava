@@ -19,4 +19,9 @@ export const deleteProductSchema = z.object({
   id: z.string().min(1),
 });
 
+export const updateProductSchema = productSchema.extend({
+  id: z.string().min(1),
+});
+
 export type ProductFormValues = z.infer<typeof productSchema>;
+export type UpdateProductFormValues = z.infer<typeof updateProductSchema>;

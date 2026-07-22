@@ -32,6 +32,7 @@ export type ProductTableRow = ProductDTO & {
 };
 
 export type ProductTableProps = {
+  categories: ProductCategoryOption[];
   products: ProductTableRow[];
 };
 
@@ -39,13 +40,30 @@ export type DeleteProductInput = {
   id: string;
 };
 
+export type UpdateProductInput = CreateProductInput & {
+  id: string;
+};
+
 export type DeleteProductActionData = {
   id: string;
 };
 
+export type UpdateProductActionData = ProductDTO;
+
 export type DeleteProductButtonProps = {
   id: string;
   title: string;
+};
+
+export type UpdateProductFormProps = {
+  categories: ProductCategoryOption[];
+  product: ProductTableRow;
+  onUpdated?: (product: ProductDTO) => void;
+};
+
+export type UpdateProductDialogProps = {
+  categories: ProductCategoryOption[];
+  product: ProductTableRow;
 };
 
 export type ImageUploadValue = {

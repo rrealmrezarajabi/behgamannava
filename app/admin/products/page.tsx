@@ -24,7 +24,7 @@ export default async function AdminProductsPage() {
         <ProductCreateDialog categories={categories} />
       </div>
 
-      <ProductTable products={products} />
+      <ProductTable categories={categories} products={products} />
     </div>
   );
 }
