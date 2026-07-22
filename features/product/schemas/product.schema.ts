@@ -15,4 +15,8 @@ export const productSchema = z.object({
   imageKey: z.string().min(1, "آپلود تصویر الزامی است"),
 });
 
+export const deleteProductSchema = z.object({
+  id: z.string().min(1),
+});
+
 export type ProductFormValues = z.infer<typeof productSchema>;

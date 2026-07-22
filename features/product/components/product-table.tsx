@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { ProductTableProps } from "@/features/product/types";
+import { DeleteProductButton } from "./delete-product-button";
 
 const priceFormatter = new Intl.NumberFormat("fa-IR");
 
@@ -26,10 +27,11 @@ export function ProductTable({ products }: ProductTableProps) {
     <div className="rounded-md border">
       <Table className="table-fixed">
         <colgroup>
-          <col className="w-[34%]" />
-          <col className="w-[28%]" />
-          <col className="w-[18%]" />
-          <col className="w-[20%]" />
+          <col className="w-[30%]" />
+          <col className="w-[26%]" />
+          <col className="w-[16%]" />
+          <col className="w-[14%]" />
+          <col className="w-[14%]" />
         </colgroup>
         <TableHeader>
           <TableRow>
@@ -37,6 +39,7 @@ export function ProductTable({ products }: ProductTableProps) {
             <TableHead>نامک (slug)</TableHead>
             <TableHead className="text-center">دسته‌بندی</TableHead>
             <TableHead className="text-left">قیمت</TableHead>
+            <TableHead className="text-left">عملیات</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -69,6 +72,11 @@ export function ProductTable({ products }: ProductTableProps) {
               </TableCell>
               <TableCell className="text-left" dir="ltr">
                 {priceFormatter.format(product.price)}
+              </TableCell>
+              <TableCell>
+                <div className="flex justify-end gap-2">
+                  <DeleteProductButton id={product.id} title={product.title} />
+                </div>
               </TableCell>
             </TableRow>
           ))}

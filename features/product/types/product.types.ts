@@ -35,6 +35,19 @@ export type ProductTableProps = {
   products: ProductTableRow[];
 };
 
+export type DeleteProductInput = {
+  id: string;
+};
+
+export type DeleteProductActionData = {
+  id: string;
+};
+
+export type DeleteProductButtonProps = {
+  id: string;
+  title: string;
+};
+
 export type ImageUploadValue = {
   imageKey: string;
   previewUrl: string;

@@ -2,12 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { auth } from "@/shared/auth/auth";
-import { productSchema } from "@/features/product/schemas/product.schema";
+import {
+  deleteProductSchema,
+  productSchema,
+} from "@/features/product/schemas/product.schema";
 
 import { createProduct } from "@/features/product/server/use-cases/create-product";
+import { deleteProduct } from "@/features/product/server/use-cases/delete-product";
 import type { ActionResult } from "@/shared/types/action-result";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
-import type { ProductDTO } from "../types";
+import type { DeleteProductActionData, ProductDTO } from "../types";
 
 export async function createProductAction(
   input: unknown,
@@ -49,6 +53,44 @@ export async function createProductAction(
         imageKey: product.imageKey,
         categoryId: product.categoryId,
       },
+    };
+  } catch (error) {
+    return toActionErrorResult(error);
+  }
+}
+
+export async function deleteProductAction(
+  input: unknown,
+): Promise<ActionResult<DeleteProductActionData>> {
+  const session = await auth();
+
+  if (!session?.user) {
+    return {
+      success: false,
+      code: "UNAUTHORIZED",
+      message: "اجازه دسترسی ندارید",
+    };
+  }
+
+  const parsed = deleteProductSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      code: "VALIDATION_ERROR",
+      message: "اطلاعات واردشده معتبر نیست",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const deletedProduct = await deleteProduct(parsed.data);
+
+    revalidatePath("/admin/products");
+
+    return {
+      success: true,
+      data: deletedProduct,
     };
   } catch (error) {
     return toActionErrorResult(error);
