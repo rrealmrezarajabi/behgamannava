@@ -4,18 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-
+import { Input } from "@/components/ui/input";
 import {
+  credentialsFieldNames,
   credentialsSchema,
   type CredentialsInput,
 } from "@/features/auth/schemas/credentials.schema";
 import { loginAction } from "../actions/auth.actions";
-import { toast } from "sonner";
 
 export function LoginForm() {
   const router = useRouter();
@@ -42,21 +41,15 @@ export function LoginForm() {
 
     if (!result.success) {
       if (result.fieldErrors) {
-        const usernameError = result.fieldErrors.username?.[0];
-        const passwordError = result.fieldErrors.password?.[0];
+        for (const field of credentialsFieldNames) {
+          const message = result.fieldErrors[field]?.[0];
 
-        if (usernameError) {
-          setError("username", {
-            type: "server",
-            message: usernameError,
-          });
-        }
-
-        if (passwordError) {
-          setError("password", {
-            type: "server",
-            message: passwordError,
-          });
+          if (message) {
+            setError(field, {
+              type: "server",
+              message,
+            });
+          }
         }
 
         return;
@@ -67,7 +60,7 @@ export function LoginForm() {
     }
 
     router.push(result.data.redirectTo);
-    toast.success("خوش آمدید علی رجبی" , {position:"top-center"})
+    toast.success("خوش آمدید علی رجبی", { position: "top-center" });
     router.refresh();
   }
 

@@ -1,2 +1,3 @@
-import { handlers } from "@/shared/auth/auth"; // Referring to the auth.ts we just created
+import { handlers } from "@/shared/auth/auth";
+
 export const { GET, POST } = handlers;
