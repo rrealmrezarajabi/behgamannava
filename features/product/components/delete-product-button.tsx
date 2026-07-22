@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -20,6 +21,7 @@ import { deleteProductAction } from "@/features/product/actions/product.actions"
 import type { DeleteProductButtonProps } from "@/features/product/types";
 
 export function DeleteProductButton({ id, title }: DeleteProductButtonProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {
@@ -32,6 +34,7 @@ export function DeleteProductButton({ id, title }: DeleteProductButtonProps) {
       }
 
       toast.success("محصول با موفقیت حذف شد");
+      router.refresh();
     });
   }
 
