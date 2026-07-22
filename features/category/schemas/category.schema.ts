@@ -8,4 +8,8 @@ export const categorySchema = z.object({
     .max(50, "نام دسته‌بندی نباید بیشتر از ۵۰ کاراکتر باشد"),
 });
 
+export const deleteCategorySchema = z.object({
+  id: z.string().min(1),
+});
+
 export type CategoryFormValues = z.infer<typeof categorySchema>;
