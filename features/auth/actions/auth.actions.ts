@@ -4,10 +4,9 @@ import { signIn, signOut } from "@/shared/auth/auth";
 import type { ActionResult } from "@/shared/types/action-result";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import { credentialsSchema } from "../schemas/credentials.schema";
+import type { LoginActionData } from "../types";
 
-type LoginActionResult = ActionResult<{
-  redirectTo: string;
-}>;
+type LoginActionResult = ActionResult<LoginActionData>;
 
 export async function loginAction(input: unknown): Promise<LoginActionResult> {
   //first it will check the input format to validates it

@@ -1,6 +1,8 @@
-import { CategoryCreateDialog } from "@/features/category/components/category-create-dialog";
-import { CategoryTable } from "@/features/category/components/category-table";
-import { getCategoriesAdmin } from "@/features/category/server/queries/get-categories-admin";
+import {
+  CategoryCreateDialog,
+  CategoryTable,
+  getCategoriesAdmin,
+} from "@/features/category";
 
 export default async function AdminCategoriesPage() {
   const categories = await getCategoriesAdmin();

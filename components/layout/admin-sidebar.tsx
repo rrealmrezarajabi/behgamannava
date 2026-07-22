@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { adminNavItems } from "./admin-nav-items";
-import { LogoutButton } from "@/features/auth/components/logout-button";
+import { LogoutButton } from "@/features/auth";
 
 export function AdminSidebar() {
   const pathname = usePathname();
