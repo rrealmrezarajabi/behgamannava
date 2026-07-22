@@ -56,6 +56,8 @@ app/
     auth/
       [...nextauth]/
         route.ts
+    uploads/
+      route.ts
   favicon.ico
   globals.css
   layout.tsx
@@ -92,11 +94,43 @@ features/
       logout-button.tsx
     schemas/
       credentials.schema.ts
+    types/
+      auth.types.ts
+      index.ts
+    index.ts
+  category/
+    actions/
+      category.actions.ts
+    components/
+      category-create-dialog.tsx
+      category-table.tsx
+      create-category-form.tsx
+      delete-category-button.tsx
+      update-category-dialog.tsx
+      update-category-form.tsx
+    schemas/
+      category.schema.ts
+    server/
+      queries/
+        get-categories-admin.ts
+      use-cases/
+        create-category.ts
+        delete-category.ts
+        update-category.ts
+    types/
+      category.types.ts
+      index.ts
+    index.ts
 lib/
+  slug-generator.ts
   utils.ts
 prisma/
   migrations/
     20260719112839_init/
+      migration.sql
+    20260721100021_add_category_and_product/
+      migration.sql
+    20260721100329_add_price_to_product/
       migration.sql
     migration_lock.toml
   schema.prisma
@@ -116,8 +150,11 @@ shared/
     index.ts
     report-error.ts
     to-action-result.ts
+  storage/
+    local-storage.ts
   types/
     action-result.ts
+    f2f.d.ts
 .gitignore
 components.json
 docker-compose.yml

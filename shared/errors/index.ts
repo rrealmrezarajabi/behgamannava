@@ -43,3 +43,17 @@ export class StorageError extends AppError {
     super(message, "STORAGE_ERROR");
   }
 }
+
+export class ProductSlugAlreadyExistsError extends AppError {
+  constructor(
+    message = "این نامک (slug) قبلاً برای محصول دیگری استفاده شده است",
+  ) {
+    super(message, "PRODUCT_SLUG_EXISTS");
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(entity: string) {
+    super(`${entity} یافت نشد`, "NOT_FOUND");
+  }
+}
