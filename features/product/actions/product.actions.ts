@@ -1,0 +1,53 @@
+"use server";
+
+import { auth } from "@/shared/auth/auth";
+import { productSchema } from "@/features/product/schemas/product.schema";
+
+import { createProduct } from "@/features/product/server/use-cases/create-product";
+import type { ActionResult } from "@/shared/types/action-result";
+import { toActionErrorResult } from "@/shared/errors/to-action-result";
+import { ProductDTO } from "../types/prosuct.types";
+
+export async function createProductAction(
+  input: unknown,
+): Promise<ActionResult<ProductDTO>> {
+  const session = await auth();
+
+  if (!session?.user) {
+    return {
+      success: false,
+      code: "UNAUTHORIZED",
+      message: "اجازه دسترسی ندارید",
+    };
+  }
+
+  const parsed = productSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      code: "VALIDATION_ERROR",
+      message: "اطلاعات واردشده معتبر نیست",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const product = await createProduct(parsed.data);
+
+    return {
+      success: true,
+      data: {
+        id: product.id,
+        title: product.title,
+        slug: product.slug,
+        description: product.description,
+        price: product.price,
+        imageKey: product.imageKey,
+        categoryId: product.categoryId,
+      },
+    };
+  } catch (error) {
+    return toActionErrorResult(error);
+  }
+}
