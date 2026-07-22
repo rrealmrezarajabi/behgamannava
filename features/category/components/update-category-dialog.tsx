@@ -22,7 +22,7 @@ export function UpdateCategoryDialog({ category }: UpdateCategoryDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="outline">
+          <Button variant="outline" size="sm">
             <Pencil data-icon="inline-start" />
             ویرایش
           </Button>

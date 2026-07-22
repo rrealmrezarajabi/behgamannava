@@ -39,7 +39,7 @@ export function DeleteCategoryButton({ id, name }: DeleteCategoryButtonProps) {
     <AlertDialog>
       <AlertDialogTrigger
         render={
-          <Button variant="destructive">
+          <Button variant="destructive" size="sm">
             <Trash2 data-icon="inline-start" />
             حذف
           </Button>
@@ -55,7 +55,11 @@ export function DeleteCategoryButton({ id, name }: DeleteCategoryButtonProps) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>انصراف</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete} disabled={isPending}>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={isPending}
+          >
             حذف
             <Trash2 />
           </AlertDialogAction>

@@ -4,7 +4,6 @@ import { auth } from "@/shared/auth/auth";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
 import { AdminHeader } from "@/components/layout/admin-header";
 
-
 export default async function AdminLayout({
   children,
 }: {
@@ -17,14 +16,14 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen" dir="rtl">
-      <aside className="hidden md:block w-64 border-l">
+    <div className="dark flex min-h-screen bg-background text-foreground" dir="rtl">
+      <aside className="hidden w-[280px] border-l border-sidebar-border bg-sidebar md:block">
         <AdminSidebar />
       </aside>
 
       <div className="flex flex-1 flex-col">
         <AdminHeader username={session.user.name ?? "ادمین"} />
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
