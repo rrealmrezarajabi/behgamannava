@@ -4,7 +4,7 @@ import { signIn, signOut } from "@/shared/auth/auth";
 import type { ActionResult } from "@/shared/types/action-result";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import { credentialsSchema } from "../schemas/credentials.schema";
-import type { LoginActionData } from "../types/auth.types";
+import type { LoginActionData } from "../types";
 
 type LoginActionResult = ActionResult<LoginActionData>;
 

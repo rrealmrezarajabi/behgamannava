@@ -13,17 +13,8 @@ import {
   categorySchema,
   type CategoryFormValues,
 } from "@/features/category/schemas/category.schema";
+import type { CreateCategoryFormProps } from "@/features/category/types";
 import { createCategoryAction } from "../actions/category.actions";
-
-type CreatedCategory = {
-  id: string;
-  name: string;
-  slug: string;
-};
-
-interface CreateCategoryFormProps {
-  onCreated?: (category: CreatedCategory) => void;
-}
 
 export function CreateCategoryForm({ onCreated }: CreateCategoryFormProps) {
   const router = useRouter();

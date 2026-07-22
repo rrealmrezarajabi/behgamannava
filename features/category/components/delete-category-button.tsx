@@ -17,11 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { deleteCategoryAction } from "@/features/category/actions/category.actions";
-
-interface DeleteCategoryButtonProps {
-  id: string;
-  name: string;
-}
+import type { DeleteCategoryButtonProps } from "@/features/category/types";
 
 export function DeleteCategoryButton({ id, name }: DeleteCategoryButtonProps) {
   const [isPending, startTransition] = useTransition();

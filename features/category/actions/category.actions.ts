@@ -6,16 +6,20 @@ import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import {
   categorySchema,
   deleteCategorySchema,
+  updateCategorySchema,
 } from "../schemas/category.schema";
 import { createCategory } from "../server/use-cases/create-category";
 import { deleteCategory } from "../server/use-cases/delete-category";
+import { updateCategory } from "../server/use-cases/update-category";
 import type {
   CategoryActionData,
   DeleteCategoryActionData,
-} from "../types/category.types";
+  UpdateCategoryActionData,
+} from "../types";
 
 type CategoryActionResult = ActionResult<CategoryActionData>;
 type DeleteCategoryActionResult = ActionResult<DeleteCategoryActionData>;
+type UpdateCategoryActionResult = ActionResult<UpdateCategoryActionData>;
 
 //create category action
 
@@ -74,6 +78,40 @@ export async function deleteCategoryAction(
     return {
       success: true,
       data: parsed.data,
+    };
+  } catch (error) {
+    return toActionErrorResult(error);
+  }
+}
+
+//update category action
+
+export async function updateCategoryAction(
+  input: unknown,
+): Promise<UpdateCategoryActionResult> {
+  try {
+    const parsed = updateCategorySchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
+    const category = await updateCategory(parsed.data);
+
+    revalidatePath("/admin/categories");
+
+    return {
+      success: true,
+      data: {
+        id: category.id,
+        name: category.name,
+        slug: category.slug,
+      },
     };
   } catch (error) {
     return toActionErrorResult(error);
