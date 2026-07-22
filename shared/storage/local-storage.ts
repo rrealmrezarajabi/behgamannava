@@ -60,7 +60,7 @@ export async function saveFile(
   try {
     await mkdir(UPLOAD_DIRECTORY, { recursive: true });
     await writeFile(filePath, buffer, { mode: 0o644 });
-  } catch (error) {
+  } catch {
     throw new StorageError("ذخیره‌سازی فایل ناموفق بود");
   }
 
