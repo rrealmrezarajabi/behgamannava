@@ -21,25 +21,25 @@ Rebuild the Behgaman website as a single Next.js application with:
 
 ## 2. Technology Stack
 
-| Area | Choice |
-|---|---|
-| Framework | Next.js App Router |
-| Language | TypeScript with `strict: true` |
-| UI | React + Tailwind CSS |
-| UI primitives | shadcn/ui |
-| Forms | react-hook-form |
-| Validation | Zod |
-| Database | PostgreSQL |
-| ORM | Prisma |
-| Authentication | Auth.js Credentials Provider |
-| Password hashing | bcrypt |
-| Object storage | Cloudflare R2 or another S3-compatible provider |
-| Rate limiting | Upstash Redis |
-| Unit testing | Vitest |
-| End-to-end testing | Playwright |
-| Error monitoring | Sentry |
-| Deployment | VPS + Docker Compose |
-| CI/CD | GitHub Actions |
+| Area               | Choice                                                               |
+| ------------------ | -------------------------------------------------------------------- |
+| Framework          | Next.js App Router                                                   |
+| Language           | TypeScript with `strict: true`                                       |
+| UI                 | React + Tailwind CSS                                                 |
+| UI primitives      | shadcn/ui                                                            |
+| Forms              | react-hook-form                                                      |
+| Validation         | Zod                                                                  |
+| Database           | PostgreSQL                                                           |
+| ORM                | Prisma                                                               |
+| Authentication     | Auth.js Credentials Provider                                         |
+| Password hashing   | bcrypt                                                               |
+| Object storage     | \| File storage \| Local filesystem with persistent Docker volume \| |
+| Rate limiting      | Upstash Redis                                                        |
+| Unit testing       | Vitest                                                               |
+| End-to-end testing | Playwright                                                           |
+| Error monitoring   | Sentry                                                               |
+| Deployment         | VPS + Docker Compose                                                 |
+| CI/CD              | GitHub Actions                                                       |
 
 ---
 
@@ -156,7 +156,7 @@ behgaman/
 │   │   │
 │   │   ├── api/
 │   │   │   ├── auth/[...nextauth]/route.ts
-│   │   │   └── uploads/presign/route.ts
+│   │   │   └── uploads/route.ts
 │   │   │
 │   │   ├── error.tsx
 │   │   ├── not-found.tsx
@@ -211,7 +211,7 @@ behgaman/
 │   │   ├── storage/
 │   │   └── utils/
 │   │
-│   └── middleware.ts
+│   └── proxy.ts
 │
 ├── tests/
 │   ├── unit/
@@ -332,6 +332,8 @@ enum MessageStatus {
 - Store passwords only as hashes.
 - Create the initial admin user through `prisma/seed.ts`.
 - Do not use cascade deletion for categories.
+- Never store absolute filesystem paths in the database.
+- An `imageKey` must always be a normalized relative path such as `products/<uuid>.webp`.
 
 ---
 
@@ -498,29 +500,54 @@ Upload flow:
 ```text
 Admin Form
    │
-   ├── Request presigned URL
-   ├── Upload file directly to R2/S3
-   └── Submit imageKey with the mutation
+   ├── Send multipart/form-data to the application
+   ├──Validate authentication, MIME type, and file size
+   └── Generate the image key on the server
+   └──Write the file through the storage adapter
+   └──Submit/store imageKey in the database
 ```
+
+### Storage Strategy
+
+The application uses local filesystem storage.
+
+- Development files are stored under the configured local upload directory.
+- Production files are stored in a persistent Docker volume mounted into the application container.
+- Uploaded files must never be stored only in the container's writable layer.
+- The database stores only `imageKey`, never an absolute filesystem path or full URL.
+- Public image URLs are built through the storage adapter.
 
 ### Upload Rules
 
 - Allowed MIME types:
-  - `image/jpeg`
-  - `image/png`
-  - `image/webp`
-- Maximum file size: 5 MB
+    - `image/jpeg`
+    - `image/png`
+    - `image/webp`
+- Maximum file size: 5 MB.
 - Generate object keys on the server.
 - Derive the file extension from the validated MIME type.
-- Only authenticated admins can request presigned URLs.
-- Apply rate limiting to the presigned URL endpoint.
-- Store only the resulting object key.
-- When replacing an image:
-  1. Upload the new image.
-  2. Update the database record.
-  3. Delete the old image.
-- If the database update fails, delete the newly uploaded file.
-- Deleting a product or service must also delete its stored image.
+- Only authenticated admins can upload files.
+- Apply rate limiting to the upload endpoint.
+- Do not trust the original filename.
+- Prevent path traversal by never using user-provided paths.
+- Write files only inside the configured upload directory.
+- Store only the resulting `imageKey`.
+
+### Image Replacement
+
+When replacing an image:
+
+1. Upload the new image.
+2. Update the database record.
+3. Delete the old image.
+
+If the database update fails, delete the newly uploaded file.
+
+### Image Deletion
+
+Deleting a product or service must also delete its stored image.
+
+A missing file during cleanup must not prevent deletion of the related database record, but unexpected filesystem errors must be reported.
 
 ---
 
@@ -713,7 +740,7 @@ async function onSubmit(values: ProductFormValues) {
 1. Use cases throw typed `AppError` subclasses; they never return `{success, ...}` objects themselves.
 2. Server Actions are the only layer that catches errors and converts them to `ActionResult`.
 3. Any error that is not an instance of `AppError` is unexpected: report it to Sentry, and return a generic `UNKNOWN_ERROR` message to the client. Never forward the raw error message or stack trace.
-4. Route Handlers (auth, presign) follow the same contract but return an HTTP response instead of an `ActionResult`, using the same error codes in the JSON body.
+4. Route Handlers (auth, upload) follow the same contract but return an HTTP response instead of an `ActionResult`, using the same error codes in the JSON body.
 5. Field-level errors always use `fieldErrors: Record<string, string[]>` matching Zod's `flatten().fieldErrors` shape, so the client can map them directly onto RHF via `form.setError`.
 
 ---
@@ -861,7 +888,7 @@ The same applies to `update-product.ts` and `delete-product.ts`. If a product mu
 Rate limiting is required for:
 
 - Login
-- Presigned upload URL requests
+- Image upload requests
 - Contact form submissions
 
 Build rate-limit keys from the request IP and operation type.
@@ -878,6 +905,12 @@ Build rate-limit keys from the request IP and operation type.
 - Validate contact form input.
 - Verify authorization for admin mutations.
 - Verify storage cleanup when a database mutation fails.
+- Reject unsupported image MIME types.
+- Reject images larger than 5 MB.
+- Prevent path traversal in image keys.
+- Delete the old image after a successful replacement.
+- Preserve the old image if uploading the new image fails.
+- Build the correct public URL from an imageKey.
 
 Use one testing strategy consistently:
 
@@ -927,8 +960,27 @@ Docker Compose services:
 app
 postgres
 ```
+### Persistent Upload Storage
 
-Use managed services for:
+The application upload directory must be mounted as a persistent Docker volume.
+
+Example:
+
+
+
+```yaml
+services:
+  app:
+    volumes:
+      - uploads_data:/app/storage/uploads
+
+volumes:
+  uploads_data:
+````
+
+Uploaded files must survive application container rebuilds and replacements.
+
+The upload volume must be included in the production backup strategy.
 
 - Object storage
 - Redis
@@ -943,6 +995,9 @@ Use managed services for:
 - Define health checks for the application and database.
 - Run `prisma migrate deploy` in production.
 - Never run `prisma migrate dev` in production.
+-  Use a persistent volume for uploaded files.
+- Back up the uploaded-file volume together with PostgreSQL.
+- Ensure the application user has read and write permission on the upload directory.
 
 ---
 
@@ -955,12 +1010,9 @@ AUTH_SECRET=
 ADMIN_USERNAME=
 ADMIN_PASSWORD=
 
-STORAGE_ENDPOINT=
-STORAGE_REGION=
-STORAGE_BUCKET=
-STORAGE_ACCESS_KEY_ID=
-STORAGE_SECRET_ACCESS_KEY=
-STORAGE_PUBLIC_BASE_URL=
+STORAGE_DRIVER=local
+STORAGE_LOCAL_DIRECTORY=./storage/uploads
+STORAGE_PUBLIC_BASE_URL=/uploads
 
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
@@ -990,29 +1042,34 @@ SENTRY_DSN=
 - [ ] Internal errors are not exposed to clients.
 - [ ] Production cookies use `secure`.
 - [ ] Dependency auditing runs in CI.
+- [ ]  Original filenames are never used as storage paths.
+- [ ] Upload keys are generated on the server.
+- [ ] Path traversal outside the upload directory is prevented.
+- [ ] The upload directory is not executable.
+- [ ] The production upload directory uses persistent storage.
 
 ---
 
 ## 23. Implementation Order
 
-1. Set up Next.js, TypeScript, ESLint, Tailwind CSS, and shadcn/ui.
-2. Set up PostgreSQL and Prisma.
-3. Create the schema, migration, and seed script.
-4. Configure Auth.js and protect the admin area.
-5. Build the shared design system.
-6. Implement the category feature.
-7. Implement the product feature.
-8. Implement the service feature.
-9. Implement the public pages.
-10. Implement image uploads.
-11. Implement the contact form and message management.
-12. Add rate limiting.
-13. Add unit and end-to-end tests.
-14. Add Sentry.
-15. Add SEO files and metadata.
-16. Add Docker and GitHub Actions.
-17. Deploy to the VPS.
-18. Run Lighthouse and fix final issues.
+1. [x] Set up Next.js, TypeScript, ESLint, Tailwind CSS, and shadcn/ui.
+2. [x] Set up PostgreSQL and Prisma.
+3. [x] Create the schema, migration, and seed script.
+4. [x] Configure Auth.js and protect the admin area.
+5. [x] Build the shared design system.
+6. [x] Implement the category feature.
+7. [ ] Implement the product feature.
+8. [ ] Implement the service feature.
+9. [ ] Implement the public pages.
+10. [ ] Implement image uploads.
+11. [ ] Implement the contact form and message management.
+12. [ ] Add rate limiting.
+13. [ ] Add unit and end-to-end tests.
+14. [ ] Add Sentry.
+15. [ ] Add SEO files and metadata.
+16. [ ] Add Docker and GitHub Actions.
+17. [ ] Deploy to the VPS.
+18. [ ] Run Lighthouse and fix final issues.
 
 ---
 
@@ -1025,7 +1082,7 @@ The project is complete when:
 - Product CRUD is complete.
 - Service CRUD is complete.
 - Category CRUD is complete.
-- Images upload directly to object storage.
+-  Images are uploaded through the authenticated application endpoint and stored in the configured persistent filesystem.
 - In-use categories cannot be deleted.
 - Contact messages are stored in PostgreSQL.
 - Admin routes are inaccessible without authentication.
