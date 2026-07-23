@@ -1,0 +1,29 @@
+import "server-only";
+
+import { generateSlug } from "@/lib/slug-generator";
+import prisma from "@/shared/db/prisma";
+import { ServiceSlugAlreadyExistsError } from "@/shared/errors";
+import type { CreateServiceInput } from "../../types";
+
+export async function createService(input: CreateServiceInput) {
+  const slug = generateSlug(input.title);
+
+  const existing = await prisma.service.findUnique({
+    where: { slug },
+  });
+
+  if (existing) {
+    throw new ServiceSlugAlreadyExistsError();
+  }
+
+  const service = await prisma.service.create({
+    data: {
+      title: input.title,
+      slug,
+      description: input.description,
+      imageKey: input.imageKey,
+    },
+  });
+
+  return service;
+}
