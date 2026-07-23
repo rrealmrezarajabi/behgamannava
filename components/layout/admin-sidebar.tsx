@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { adminNavItems } from "./admin-nav-items";
 import { LogoutButton } from "@/features/auth";
@@ -43,7 +44,14 @@ export function AdminSidebar() {
         })}
       </div>
 
-      <div className="mt-auto border-t border-sidebar-border pt-4">
+      <div className="mt-auto space-y-2 border-t border-sidebar-border pt-4">
+        <Link
+          href="/"
+          className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        >
+          <ExternalLink className="h-4 w-4" />
+          مشاهده سایت
+        </Link>
         <LogoutButton className="h-11 w-full justify-start gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive" />
       </div>
     </nav>
