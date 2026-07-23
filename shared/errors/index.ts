@@ -57,3 +57,11 @@ export class NotFoundError extends AppError {
     super(`${entity} یافت نشد`, "NOT_FOUND");
   }
 }
+
+export class ServiceSlugAlreadyExistsError extends AppError {
+  constructor(
+    message = "این نامک (slug) قبلاً برای خدمت دیگری استفاده شده است",
+  ) {
+    super(message, "SERVICE_SLUG_EXISTS");
+  }
+}
