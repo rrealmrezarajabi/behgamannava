@@ -18,7 +18,7 @@ import type {
   ProductDTO,
   ProductActionResult,
   UpdateProductActionResult,
-} from "../types";
+} from "@/features/product/types";
 
 function toProductDTO(product: Product): ProductDTO {
   return {
