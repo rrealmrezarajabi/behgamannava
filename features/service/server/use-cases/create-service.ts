@@ -3,7 +3,7 @@ import "server-only";
 import { generateSlug } from "@/lib/slug-generator";
 import prisma from "@/shared/db/prisma";
 import { ServiceSlugAlreadyExistsError } from "@/shared/errors";
-import type { CreateServiceInput } from "../../types";
+import type { CreateServiceInput } from "@/features/service/types";
 
 export async function createService(input: CreateServiceInput) {
   const slug = generateSlug(input.title);

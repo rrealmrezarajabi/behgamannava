@@ -17,7 +17,7 @@ import type {
   ServiceActionResult,
   ServiceDTO,
   UpdateServiceActionResult,
-} from "../types";
+} from "@/features/service/types";
 
 function toServiceDTO(service: Service): ServiceDTO {
   return {
