@@ -52,6 +52,23 @@
 }
 
 :root {
+  --brand-primary: #2563eb;
+  --brand-primary-hover: #1d4ed8;
+  --brand-primary-active: #1e40af;
+  --brand-highlight: #60a5fa;
+  --brand-focus-ring: rgba(96, 165, 250, 0.35);
+  --public-bg: #07111f;
+  --public-bg-alt: #0b1628;
+  --public-surface: #101c2f;
+  --public-surface-elevated: #16243a;
+  --public-surface-hover: #1b2b44;
+  --public-surface-active: #203451;
+  --public-border: #24344d;
+  --public-border-strong: #334a68;
+  --public-text-primary: #f8fafc;
+  --public-text-secondary: #cbd5e1;
+  --public-text-muted: #94a3b8;
+  --public-overlay: rgba(2, 8, 23, 0.72);
   --background: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;

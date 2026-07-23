@@ -38,12 +38,14 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
 
 function SheetContent({
   className,
+  closeButtonClassName,
   children,
   side = "right",
   showCloseButton = true,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left"
+  closeButtonClassName?: string
   showCloseButton?: boolean
 }) {
   return (
@@ -65,7 +67,7 @@ function SheetContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-3 right-3"
+                className={cn("absolute top-3 right-3", closeButtonClassName)}
                 size="icon-sm"
               />
             }
