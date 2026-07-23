@@ -8,6 +8,7 @@ import { Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ImageUpload } from "@/components/shared/image-upload";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -24,7 +25,6 @@ import {
 } from "@/features/product/schemas/product.schema";
 import type { UpdateProductFormProps } from "@/features/product/types";
 import { updateProductAction } from "../actions/product.actions";
-import { ImageUpload } from "./image-upload";
 
 export function UpdateProductForm({
   categories,
@@ -197,6 +197,7 @@ export function UpdateProductForm({
         name="imageKey"
         render={({ field }) => (
           <ImageUpload
+            imageLabel="محصول"
             value={
               field.value && previewUrl
                 ? { imageKey: field.value, previewUrl }

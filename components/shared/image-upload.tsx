@@ -6,16 +6,30 @@ import { ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import type {
-  ImageUploadProps,
-  ImageUploadValue,
-  UploadResponse,
-} from "@/features/service/types";
+import type { ActionResult } from "@/shared/types/action-result";
+
+export type ImageUploadValue = {
+  imageKey: string;
+  previewUrl: string;
+};
+
+export type ImageUploadProps = {
+  value?: ImageUploadValue | null;
+  disabled?: boolean;
+  error?: string;
+  imageLabel: string;
+  onChange: (value: ImageUploadValue | null) => void;
+};
+
+type UploadResponse = ActionResult<{
+  imageKey: string;
+}>;
 
 export function ImageUpload({
   value,
   disabled,
   error,
+  imageLabel,
   onChange,
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -108,7 +122,7 @@ export function ImageUpload({
           <div className="relative aspect-video bg-muted">
             <Image
               src={value.previewUrl}
-              alt="پیش‌نمایش تصویر خدمت"
+              alt={`پیش‌نمایش تصویر ${imageLabel}`}
               fill
               unoptimized
               sizes="(max-width: 640px) 100vw, 576px"
@@ -137,7 +151,7 @@ export function ImageUpload({
             ) : (
               <ImageIcon className="size-6" />
             )}
-            {isUploading ? "در حال آپلود..." : "انتخاب تصویر خدمت"}
+            {isUploading ? "در حال آپلود..." : `انتخاب تصویر ${imageLabel}`}
           </button>
         )}
       </div>

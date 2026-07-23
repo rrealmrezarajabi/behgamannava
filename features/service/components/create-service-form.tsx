@@ -8,6 +8,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ImageUpload } from "@/components/shared/image-upload";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -17,7 +18,6 @@ import {
 } from "@/features/service/schemas/service.schema";
 import type { CreateServiceFormProps } from "@/features/service/types";
 import { createServiceAction } from "../actions/service.actions";
-import { ImageUpload } from "./image-upload";
 
 export function CreateServiceForm({ onCreated }: CreateServiceFormProps) {
   const router = useRouter();
@@ -110,6 +110,7 @@ export function CreateServiceForm({ onCreated }: CreateServiceFormProps) {
         name="imageKey"
         render={({ field }) => (
           <ImageUpload
+            imageLabel="خدمت"
             value={
               field.value && previewUrl
                 ? { imageKey: field.value, previewUrl }

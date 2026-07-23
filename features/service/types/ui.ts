@@ -1,4 +1,8 @@
 import type { ServiceDTO, ServiceTableRow } from "./dto";
+export type {
+  ImageUploadProps,
+  ImageUploadValue,
+} from "@/components/shared/image-upload";
 
 export type CreateServiceFormProps = {
   onCreated?: (service: ServiceDTO) => void;
@@ -22,16 +26,4 @@ export type UpdateServiceFormProps = {
 
 export type UpdateServiceDialogProps = {
   service: ServiceTableRow;
-};
-
-export type ImageUploadValue = {
-  imageKey: string;
-  previewUrl: string;
-};
-
-export type ImageUploadProps = {
-  value?: ImageUploadValue | null;
-  disabled?: boolean;
-  error?: string;
-  onChange: (value: ImageUploadValue | null) => void;
 };

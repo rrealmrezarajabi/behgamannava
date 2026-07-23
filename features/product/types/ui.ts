@@ -1,4 +1,8 @@
 import type { ProductCategoryOption, ProductDTO, ProductTableRow } from "./dto";
+export type {
+  ImageUploadProps,
+  ImageUploadValue,
+} from "@/components/shared/image-upload";
 
 export type CreateProductFormProps = {
   categories: ProductCategoryOption[];
@@ -28,16 +32,4 @@ export type UpdateProductFormProps = {
 export type UpdateProductDialogProps = {
   categories: ProductCategoryOption[];
   product: ProductTableRow;
-};
-
-export type ImageUploadValue = {
-  imageKey: string;
-  previewUrl: string;
-};
-
-export type ImageUploadProps = {
-  value?: ImageUploadValue | null;
-  disabled?: boolean;
-  error?: string;
-  onChange: (value: ImageUploadValue | null) => void;
 };

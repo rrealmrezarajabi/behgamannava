@@ -8,6 +8,7 @@ import { Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ImageUpload } from "@/components/shared/image-upload";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -17,7 +18,6 @@ import {
 } from "@/features/service/schemas/service.schema";
 import type { UpdateServiceFormProps } from "@/features/service/types";
 import { updateServiceAction } from "../actions/service.actions";
-import { ImageUpload } from "./image-upload";
 
 export function UpdateServiceForm({
   service,
@@ -123,6 +123,7 @@ export function UpdateServiceForm({
         name="imageKey"
         render={({ field }) => (
           <ImageUpload
+            imageLabel="خدمت"
             value={
               field.value && previewUrl
                 ? { imageKey: field.value, previewUrl }
