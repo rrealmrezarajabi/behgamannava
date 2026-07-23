@@ -132,7 +132,7 @@ export function ImageUpload({
               type="button"
               variant="destructive"
               size="icon-sm"
-              className="absolute top-2 end-2"
+              className="absolute top-2 inset-e-2"
               disabled={disabled || isUploading}
               onClick={handleRemove}
             >
