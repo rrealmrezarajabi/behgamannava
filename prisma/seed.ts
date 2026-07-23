@@ -12,15 +12,16 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
+  const username = process.env.ADMIN_USERNAME
   const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD!, 12);
 
   await prisma.user.upsert({
     where: {
-      username: "Admin@behgaman",
+      username: username,
     },
     update: {},
     create: {
-      username: "Admin@behgaman",
+      username: username!,
       passwordHash,
     },
   });
@@ -112,6 +113,53 @@ async function main() {
   }
 
   console.log("Products seeded");
+
+
+  const services = [
+    {
+      title: "راه‌اندازی شبکه‌های کامپیوتری",
+      slug: "computer-network-setup",
+      description:
+        "طراحی، کابل‌کشی و راه‌اندازی شبکه‌های کابلی و بی‌سیم برای شرکت‌ها و سازمان‌ها",
+      imageKey: "",
+    },
+    {
+      title: "تعمیرات تخصصی لپ‌تاپ، پرینتر و کامپیوتر",
+      slug: "laptop-printer-computer-repair",
+      description:
+        "عیب‌یابی و تعمیر انواع لپ‌تاپ، چاپگر، کامپیوتر و تجهیزات جانبی با استفاده از قطعات اصلی",
+      imageKey: "",
+    },
+    {
+      title: "راه‌اندازی انواع سانترال کم‌ظرفیت و پرظرفیت",
+      slug: "pbx-setup",
+      description:
+        "نصب، برنامه‌ریزی و نگهداری سانترال‌های اداری و سازمانی مطابق با نیاز مشتری",
+      imageKey: "",
+    },
+    {
+      title: "فروش و نصب ساعت‌های حضور و غیاب",
+      slug: "attendance-clock-sale-install",
+      description:
+        "ارائه، نصب و پشتیبانی انواع دستگاه حضور و غیاب اثر انگشتی و کارتی",
+      imageKey: "",
+    },
+  ];
+
+  for (const service of services) {
+    await prisma.service.upsert({
+      where: { slug: service.slug },
+      update: {},
+      create: {
+        title: service.title,
+        slug: service.slug,
+        description: service.description,
+        imageKey: service.imageKey,
+      },
+    });
+  }
+
+  console.log("Services seeded");
 }
 
 main()
