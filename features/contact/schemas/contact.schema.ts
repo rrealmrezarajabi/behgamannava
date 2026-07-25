@@ -22,6 +22,12 @@ export type CreateContactMessageInput = z.infer<
   typeof createContactMessageSchema
 >;
 
+export const contactMessageFieldNames = [
+  "name",
+  "phone",
+  "message",
+] as const satisfies readonly (keyof CreateContactMessageInput)[];
+
 export const updateContactMessageStatusSchema = z.object({
   id: z.string().cuid(),
   status: z.enum(["NEW", "READ"]),
