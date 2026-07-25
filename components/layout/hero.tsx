@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { HeroProfileCard } from "@/components/layout/hero-profile-card";
 
 const capabilities = [
   { icon: Network, label: "طراحی و پشتیبانی شبکه" },
@@ -37,6 +38,7 @@ export function Hero() {
       <div className="absolute inset-y-0 right-0 w-full bg-[linear-gradient(90deg,rgba(7,17,31,0.08)_0%,rgba(7,17,31,0.62)_46%,rgba(7,17,31,0.94)_100%)]" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(180deg,rgba(7,17,31,0)_0%,#07111F_100%)]" />
       <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(96,165,250,0.45),transparent)]" />
+      <HeroProfileCard />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="max-w-3xl">
