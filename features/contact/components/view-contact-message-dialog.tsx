@@ -45,7 +45,7 @@ export function ViewContactMessageDialog({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary">
-              {message.status === "NEW" ? "جدید" : "خوانده‌شده"}
+              {message.status === "NEW" ? "خوانده‌نشده" : "خوانده‌شده"}
             </Badge>
             <span className="text-sm text-muted-foreground">
               شناسه پیام: <span dir="ltr">{message.id}</span>

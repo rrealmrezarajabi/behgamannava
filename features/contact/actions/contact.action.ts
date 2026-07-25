@@ -6,9 +6,11 @@ import { auth } from "@/shared/auth/auth";
 import {
   createContactMessageSchema,
   deleteContactMessageSchema,
+  updateContactMessageStatusSchema,
 } from "@/features/contact/schemas/contact.schema";
 import { createContactMessage } from "@/features/contact/server/use-cases/create-contact-message";
 import { deleteContactMessage } from "@/features/contact/server/use-cases/delete-contact-message";
+import { updateContactMessageStatus } from "@/features/contact/server/use-cases/update-contact-message-status";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import type { ActionResult } from "@/shared/types/action-result";
 
@@ -19,6 +21,7 @@ type ContactMessageDTO = Pick<
 
 type SubmitContactMessageActionResult = ActionResult<ContactMessageDTO>;
 type DeleteContactMessageActionResult = ActionResult<{ id: string }>;
+type UpdateContactMessageStatusActionResult = ActionResult<ContactMessageDTO>;
 
 function revalidateContactMessagePages() {
   revalidatePath("/admin/messages");
@@ -94,6 +97,44 @@ export async function deleteContactMessageAction(
     return {
       success: true,
       data: deletedMessage,
+    };
+  } catch (error) {
+    return toActionErrorResult(error);
+  }
+}
+
+export async function updateContactMessageStatusAction(
+  input: unknown,
+): Promise<UpdateContactMessageStatusActionResult> {
+  const session = await auth();
+
+  if (!session?.user) {
+    return {
+      success: false,
+      code: "UNAUTHORIZED",
+      message: "اجازه دسترسی ندارید",
+    };
+  }
+
+  const parsed = updateContactMessageStatusSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      code: "VALIDATION_ERROR",
+      message: "اطلاعات واردشده معتبر نیست",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const message = await updateContactMessageStatus(parsed.data);
+
+    revalidateContactMessagePages();
+
+    return {
+      success: true,
+      data: toContactMessageDTO(message),
     };
   } catch (error) {
     return toActionErrorResult(error);

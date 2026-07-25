@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -9,6 +8,7 @@ import {
 } from "@/components/ui/table";
 import type { ContactMessageTableRow } from "@/features/contact/types";
 import { DeleteContactMessageButton } from "./delete-contact-message-button";
+import { ContactMessageStatusBadge } from "./contact-message-status-badge";
 import { ViewContactMessageDialog } from "./view-contact-message-dialog";
 
 type ContactMessageTableProps = {
@@ -34,16 +34,18 @@ export function ContactMessageTable({ messages }: ContactMessageTableProps) {
       <Table className="table-fixed">
         <colgroup>
           <col className="w-[20%]" />
-          <col className="w-[18%]" />
-          <col className="w-[32%]" />
-          <col className="w-[14%]" />
           <col className="w-[16%]" />
+          <col className="w-[28%]" />
+          <col className="w-[14%]" />
+          <col className="w-[14%]" />
+          <col className="w-[8%]" />
         </colgroup>
         <TableHeader>
           <TableRow>
             <TableHead>فرستنده</TableHead>
             <TableHead>شماره تماس</TableHead>
             <TableHead>خلاصه پیام</TableHead>
+            <TableHead>وضعیت</TableHead>
             <TableHead>زمان ثبت</TableHead>
             <TableHead className="text-left">عملیات</TableHead>
           </TableRow>
@@ -57,9 +59,6 @@ export function ContactMessageTable({ messages }: ContactMessageTableProps) {
                 <TableCell>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{message.name}</p>
-                    <Badge variant="secondary" className="mt-1">
-                      {message.status === "NEW" ? "جدید" : "خوانده‌شده"}
-                    </Badge>
                   </div>
                 </TableCell>
                 <TableCell className="text-muted-foreground" dir="ltr">
@@ -69,6 +68,12 @@ export function ContactMessageTable({ messages }: ContactMessageTableProps) {
                   <p className="truncate text-muted-foreground">
                     {message.message}
                   </p>
+                </TableCell>
+                <TableCell>
+                  <ContactMessageStatusBadge
+                    id={message.id}
+                    status={message.status}
+                  />
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {createdAtLabel}
