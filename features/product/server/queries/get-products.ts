@@ -6,8 +6,15 @@ import prisma from "@/shared/db/prisma";
 import { getPublicUrl } from "@/shared/storage/local-storage";
 
 export const getProducts = unstable_cache(
-  async (): Promise<ProductTableRow[]> => {
+  async (categorySlug?: string): Promise<ProductTableRow[]> => {
     const products = await prisma.product.findMany({
+      where: categorySlug
+        ? {
+            category: {
+              slug: categorySlug,
+            },
+          }
+        : undefined,
       select: {
         id: true,
         title: true,
