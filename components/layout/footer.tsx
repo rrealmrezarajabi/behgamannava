@@ -30,8 +30,8 @@ export function Footer() {
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-7 text-[var(--public-text-secondary)]">
               ارائه خدمات تخصصی شبکه، تجهیزات اداری، سیستم‌های امنیتی و فروش
-              تجهیزات فناوری اطلاعات با تمرکز بر اعتماد، کیفیت مهندسی و
-              پشتیبانی پایدار.
+              تجهیزات فناوری اطلاعات با تمرکز بر اعتماد، کیفیت مهندسی و پشتیبانی
+              پایدار.
             </p>
           </div>
 
@@ -103,13 +103,7 @@ export function Footer() {
                   </span>
                 </span>
               </a>
-              <a
-                href="mailto:info@behgamannava.ir"
-                className="flex items-start gap-3 text-[var(--public-text-secondary)] transition-colors hover:text-[var(--brand-highlight)]"
-              >
-                <Mail className="mt-0.5 size-5 text-[var(--brand-highlight)]" />
-                info@behgamannava.ir
-              </a>
+
               <div className="flex items-start gap-3 text-[var(--public-text-secondary)]">
                 <MapPin className="mt-0.5 size-5 text-[var(--brand-highlight)]" />
                 <p className="leading-7">
