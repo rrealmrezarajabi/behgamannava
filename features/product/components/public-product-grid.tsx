@@ -1,0 +1,103 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, Package, Tags } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import type { ProductTableRow } from "@/features/product/types";
+
+type PublicProductGridProps = {
+  products: ProductTableRow[];
+  limit?: number;
+  showViewAll?: boolean;
+};
+
+const priceFormatter = new Intl.NumberFormat("fa-IR");
+
+export function PublicProductGrid({
+  products,
+  limit,
+  showViewAll = false,
+}: PublicProductGridProps) {
+  const visibleProducts = limit ? products.slice(0, limit) : products;
+
+  return (
+    <section className="bg-(--public-bg-alt) py-16 sm:py-24">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-(--public-border) bg-(--public-surface) px-3 py-2 text-sm font-medium text-(--public-text-secondary)">
+              <Package className="size-4 text-(--brand-highlight)" />
+              محصولات منتخب
+            </div>
+            <h2 className="text-3xl font-bold leading-[1.45] text-(--public-text-primary) sm:text-4xl">
+              تجهیزات آماده برای زیرساخت قابل اتکا
+            </h2>
+            <p className="mt-4 text-base leading-8 text-(--public-text-secondary) sm:text-lg">
+              بخشی از محصولات قابل ارائه بهگامان نواگستر صبا برای شبکه،
+              تجهیزات اداری و نیازهای فناوری اطلاعات کسب‌وکارها.
+            </p>
+          </div>
+
+          {showViewAll ? (
+            <Button
+              variant="outline"
+              className="h-11 self-start rounded-xl border-(--public-border-strong) px-5 text-(--public-text-secondary) hover:border-(--brand-highlight) hover:bg-[#172338] hover:text-
+              [var(--public-text-primary)] focus-visible:ring-(--brand-focus-ring) md:self-auto"
+              render={<Link href="/products" />}
+            >
+              مشاهده همه محصولات
+              <ArrowLeft className="size-4" />
+            </Button>
+          ) : null}
+        </div>
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleProducts.map((product) => (
+            <article
+              key={product.id}
+              className="group overflow-hidden rounded-2xl border border-(--public-border) bg-(--public-surface) shadow-[0_1px_2px_rgba(0,0,0,0.28)] transition duration-200 hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated) hover:shadow-[0_8px_24px_rgba(0,0,0,0.30)]"
+            >
+              <div className="relative aspec
+              t-[4/3] overflow-hidden bg-[var(--p
+              ublic-bg)]">
+                <Image
+                  src={product.imageUrl}
+                  alt={product.title}
+                  fill
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                />
+              </div>
+
+              <div className="p-6">
+                <div className="flex items-center gap-2 text-sm font-medium tex
+                t-[var(--public-text-muted)]">
+                  <Tags className="size-4 text-(--brand-highlight)" />
+                  <span>{product.category.name}</span>
+                </div>
+
+                <h3 className="mt-4 line-clamp-2 min-h-16 text-xl font-bold leading-8 text-(--public-text-primary)">
+                  {product.title}
+                </h3>
+
+                <p className="mt-3 line-clamp-3 min-h-19.5 text-sm leading-7 text-(--public-text-secondary)">
+                  {product.description ||
+                    "برای دریافت جزئیات فنی و موجودی این محصول با تیم بهگامان تماس بگیرید."}
+                </p>
+
+                <div className="mt-6 flex items-center justify-between gap-4 border-t border-(--public-border) pt-5">
+                  <span className="text-sm font-medium text-(--public-text-muted)">
+                    قیمت
+                  </span>
+                  <span className="text-lg font-bold text-(--public-text-primary)">
+                    {priceFormatter.format(product.price)} تومان
+                  </span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
