@@ -59,7 +59,7 @@ model Service {
 model ContactMessage {
   id        String        @id @default(cuid())
   name      String
-  email     String
+  phone     String
   message   String
   status    MessageStatus @default(NEW)
   createdAt DateTime      @default(now())
@@ -72,5 +72,4 @@ model ContactMessage {
 enum MessageStatus {
   NEW
   READ
-  REPLIED
 }

@@ -1,3 +1,4 @@
+// features/contact/schemas/contact.schema.ts
 import { z } from "zod";
 
 export const createContactMessageSchema = z.object({
@@ -6,7 +7,10 @@ export const createContactMessageSchema = z.object({
     .trim()
     .min(1, "نام الزامی است")
     .max(120, "نام نمی‌تواند بیش از ۱۲۰ کاراکتر باشد"),
-  email: z.string().trim().email("ایمیل معتبر نیست"),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^09\d{9}$/, "شماره موبایل معتبر نیست"),
   message: z
     .string()
     .trim()
@@ -20,7 +24,7 @@ export type CreateContactMessageInput = z.infer<
 
 export const updateContactMessageStatusSchema = z.object({
   id: z.string().cuid(),
-  status: z.enum(["NEW", "READ", "REPLIED"]),
+  status: z.enum(["NEW", "READ"]),
 });
 
 export type UpdateContactMessageStatusInput = z.infer<
