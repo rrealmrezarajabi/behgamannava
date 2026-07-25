@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -8,6 +11,11 @@ import {
   Wrench,
 } from "lucide-react";
 
+import {
+  landingHeroContainer,
+  landingHeroImage,
+  landingHeroItem,
+} from "@/components/motion/variants";
 import { Button } from "@/components/ui/button";
 import { HeroProfileCard } from "@/components/layout/hero-profile-card";
 
@@ -24,16 +32,25 @@ const trustPoints = [
 ];
 
 export function Hero() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section className="relative isolate flex min-h-[calc(100svh-72px)] overflow-hidden bg-[var(--public-bg)]">
-      <Image
-        src="/images/Hero/hero-1.png"
-        alt="تجهیزات شبکه در حال نصب و پیکربندی"
-        fill
-        className="object-cover object-center"
-        priority
-        sizes="100vw"
-      />
+      <motion.div
+        className="absolute inset-0"
+        initial={reduceMotion ? false : "hidden"}
+        animate="visible"
+        variants={landingHeroImage}
+      >
+        <Image
+          src="/images/Hero/hero-1.png"
+          alt="تجهیزات شبکه در حال نصب و پیکربندی"
+          fill
+          className="object-cover object-center"
+          priority
+          sizes="100vw"
+        />
+      </motion.div>
       <div className="absolute inset-0 bg-[rgba(7,17,31,0.18)]" />
       <div className="absolute inset-y-0 right-0 w-full bg-[linear-gradient(90deg,rgba(7,17,31,0.08)_0%,rgba(7,17,31,0.62)_46%,rgba(7,17,31,0.94)_100%)]" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(180deg,rgba(7,17,31,0)_0%,#07111F_100%)]" />
@@ -41,26 +58,46 @@ export function Hero() {
       <HeroProfileCard />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="max-w-3xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--public-border-strong)] bg-[rgba(16,28,47,0.72)] px-3 py-2 text-sm font-medium text-[var(--public-text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur">
+        <motion.div
+          className="max-w-3xl"
+          initial={reduceMotion ? false : "hidden"}
+          animate="visible"
+          variants={landingHeroContainer}
+        >
+          <motion.div
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--public-border-strong)] bg-[rgba(16,28,47,0.72)] px-3 py-2 text-sm font-medium text-[var(--public-text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur"
+            variants={landingHeroItem}
+          >
             <CheckCircle2 className="size-4 text-[var(--brand-highlight)]" />
             خدمات فنی مهندسی برای سازمان‌ها و کسب‌وکارها
-          </div>
+          </motion.div>
 
-          <h1 className="max-w-3xl text-4xl font-bold leading-[1.3] text-[var(--public-text-primary)] sm:text-5xl lg:text-[60px] lg:leading-[76px]">
+          <motion.h1
+            className="max-w-3xl text-4xl font-bold leading-[1.3] text-[var(--public-text-primary)] sm:text-5xl lg:text-[60px] lg:leading-[76px]"
+            variants={landingHeroItem}
+          >
             بهگامان نواگستر صبا
-          </h1>
-          <p className="mt-5 max-w-2xl text-xl font-semibold leading-9 text-[var(--brand-highlight)] sm:text-2xl">
+          </motion.h1>
+          <motion.p
+            className="mt-5 max-w-2xl text-xl font-semibold leading-9 text-[var(--brand-highlight)] sm:text-2xl"
+            variants={landingHeroItem}
+          >
             شبکه، ماشین‌های اداری و سیستم‌های امنیتی با اجرای دقیق و پشتیبانی
             پاسخ‌گو
-          </p>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-[var(--public-text-secondary)] sm:text-lg">
+          </motion.p>
+          <motion.p
+            className="mt-5 max-w-2xl text-base leading-8 text-[var(--public-text-secondary)] sm:text-lg"
+            variants={landingHeroItem}
+          >
             از طراحی و پیاده‌سازی زیرساخت شبکه تا نصب تجهیزات حفاظتی، فروش
             تجهیزات فناوری اطلاعات و تعمیرات تخصصی، کنار تیم شما می‌مانیم تا
             کارها پایدار، قابل اندازه‌گیری و قابل اعتماد جلو بروند.
-          </p>
+          </motion.p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <motion.div
+            className="mt-8 flex flex-col gap-3 sm:flex-row"
+            variants={landingHeroItem}
+          >
             <Button
               size="lg"
               className="h-[52px] rounded-xl bg-[var(--brand-primary)] px-6 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-focus-ring)]"
@@ -77,29 +114,37 @@ export function Hero() {
             >
               دریافت مشاوره
             </Button>
-          </div>
+          </motion.div>
 
-          <div className="mt-10 grid gap-3 sm:grid-cols-3">
+          <motion.div
+            className="mt-10 grid gap-3 sm:grid-cols-3"
+            variants={landingHeroItem}
+          >
             {capabilities.map((item) => (
-              <div
+              <motion.div
                 key={item.label}
                 className="flex min-h-16 items-center gap-3 rounded-2xl border border-[var(--public-border)] bg-[rgba(16,28,47,0.78)] px-4 py-3 text-sm font-semibold text-[var(--public-text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur transition-colors hover:border-[var(--public-border-strong)] hover:bg-[var(--public-surface-elevated)]"
+                whileHover={reduceMotion ? undefined : { y: -4, scale: 1.02 }}
+                transition={{ duration: 0.2 }}
               >
                 <item.icon className="size-5 text-[var(--brand-highlight)]" />
                 <span>{item.label}</span>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
-          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-[var(--public-text-secondary)]">
+          <motion.div
+            className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-[var(--public-text-secondary)]"
+            variants={landingHeroItem}
+          >
             {trustPoints.map((point) => (
               <span key={point} className="inline-flex items-center gap-2">
                 <span className="size-1.5 rounded-full bg-[var(--brand-highlight)]" />
                 {point}
               </span>
             ))}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

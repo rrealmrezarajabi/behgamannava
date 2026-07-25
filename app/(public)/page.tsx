@@ -9,7 +9,7 @@ export default async function HomePage() {
     <>
       <Hero />
       {services.length > 0 ? (
-        <PublicServiceGrid services={services} limit={6} showViewAll />
+        <PublicServiceGrid services={services} limit={3} showViewAll />
       ) : null}
       {products.length > 0 ? (
         <PublicProductGrid products={products} limit={6} showViewAll />

@@ -1,7 +1,15 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, CheckCircle2, Wrench } from "lucide-react";
 
+import {
+  cardGridContainer,
+  cardReveal,
+  sectionHeaderReveal,
+} from "@/components/motion/variants";
 import { Button } from "@/components/ui/button";
 import type { ServiceTableRow } from "@/features/service/types";
 
@@ -17,11 +25,18 @@ export function PublicServiceGrid({
   showViewAll = false,
 }: PublicServiceGridProps) {
   const visibleServices = limit ? services.slice(0, limit) : services;
+  const reduceMotion = useReducedMotion();
 
   return (
     <section className="bg-(--public-bg) py-16 sm:py-24">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <motion.div
+          className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+          initial={reduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.35 }}
+          variants={sectionHeaderReveal}
+        >
           <div className="max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-(--public-border) bg-(--public-surface) px-3 py-2 text-sm font-medium text-(--public-text-secondary)">
               <Wrench className="size-4 text-(--brand-highlight)" />
@@ -46,16 +61,25 @@ export function PublicServiceGrid({
               <ArrowLeft className="size-4" />
             </Button>
           ) : null}
-        </div>
+        </motion.div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div
+          className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          initial={reduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.18 }}
+          variants={cardGridContainer}
+        >
           {visibleServices.map((service) => {
             const hasImage = service.imageKey.trim().length > 0;
 
             return (
-              <article
+              <motion.article
                 key={service.id}
                 className="group overflow-hidden rounded-2xl border border-(--public-border) bg-(--public-surface) shadow-[0_1px_2px_rgba(0,0,0,0.28)] transition duration-200 hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated) hover:shadow-[0_8px_24px_rgba(0,0,0,0.30)]"
+                variants={cardReveal}
+                whileHover={reduceMotion ? undefined : { y: -6 }}
+                transition={{ duration: 0.22 }}
               >
                 <div className="relative h-56 overflow-hidden bg-(--public-bg-alt) sm:h-64">
                   {hasImage ? (
@@ -87,10 +111,10 @@ export function PublicServiceGrid({
                     {service.description}
                   </p>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
