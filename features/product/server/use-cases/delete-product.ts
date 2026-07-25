@@ -3,6 +3,7 @@ import "server-only";
 import prisma from "@/shared/db/prisma";
 import { deleteFile } from "@/shared/storage/local-storage";
 import type { DeleteProductInput } from "@/features/product/types";
+import { revalidateTag } from "next/cache";
 
 export async function deleteProduct(input: DeleteProductInput) {
   const product = await prisma.product.delete({
@@ -14,6 +15,8 @@ export async function deleteProduct(input: DeleteProductInput) {
   });
 
   await deleteFile(product.imageKey);
+
+  revalidateTag("products", "max");
 
   return {
     id: product.id,

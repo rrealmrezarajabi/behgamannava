@@ -5,6 +5,7 @@ import prisma from "@/shared/db/prisma";
 import { NotFoundError, ProductSlugAlreadyExistsError } from "@/shared/errors";
 import { deleteFile } from "@/shared/storage/local-storage";
 import type { UpdateProductInput } from "@/features/product/types";
+import { revalidateTag } from "next/cache";
 
 export async function updateProduct(input: UpdateProductInput) {
   const slug = generateSlug(input.title);
@@ -43,6 +44,8 @@ export async function updateProduct(input: UpdateProductInput) {
   if (currentProduct.imageKey !== input.imageKey) {
     await deleteFile(currentProduct.imageKey);
   }
+
+  revalidateTag("products", "max");
 
   return product;
 }
