@@ -1,5 +1,10 @@
+"use client";
+
 import Link from "next/link";
-import { Mail, MapPin, Phone, Smartphone } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { MapPin, Phone, Smartphone } from "lucide-react";
+
+import { footerContainer, footerItem } from "@/components/motion/variants";
 
 const quickLinks = [
   { href: "/", label: "خانه" },
@@ -17,12 +22,19 @@ const services = [
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const reduceMotion = useReducedMotion();
 
   return (
-    <footer className="border-t border-[var(--public-border)] bg-[var(--public-bg-alt)]">
+    <motion.footer
+      className="border-t border-[var(--public-border)] bg-[var(--public-bg-alt)]"
+      initial={reduceMotion ? false : "hidden"}
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.18 }}
+      variants={footerContainer}
+    >
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr_0.9fr_1.1fr]">
-          <div>
+          <motion.div variants={footerItem}>
             <Link href="/" className="inline-flex items-center">
               <span className="text-lg font-bold text-[var(--public-text-primary)]">
                 بهگامان نواگستر صبا
@@ -33,9 +45,9 @@ export function Footer() {
               تجهیزات فناوری اطلاعات با تمرکز بر اعتماد، کیفیت مهندسی و پشتیبانی
               پایدار.
             </p>
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div variants={footerItem}>
             <h2 className="text-sm font-bold text-[var(--public-text-primary)]">
               دسترسی سریع
             </h2>
@@ -46,31 +58,37 @@ export function Footer() {
                     href={link.href}
                     className="text-sm font-medium text-[var(--public-text-secondary)] transition-colors hover:text-[var(--brand-highlight)]"
                   >
-                    {link.label}
+                    <motion.span
+                      className="inline-block"
+                      whileHover={reduceMotion ? undefined : { x: -4 }}
+                    >
+                      {link.label}
+                    </motion.span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div variants={footerItem}>
             <h2 className="text-sm font-bold text-[var(--public-text-primary)]">
               حوزه‌های کاری
             </h2>
             <ul className="mt-4 space-y-3">
               {services.map((service) => (
-                <li
+                <motion.li
                   key={service}
                   className="flex gap-2 text-sm text-[var(--public-text-secondary)]"
+                  whileHover={reduceMotion ? undefined : { x: -4 }}
                 >
                   <span className="mt-2 size-1.5 rounded-full bg-[var(--brand-highlight)]" />
                   <span>{service}</span>
-                </li>
+                </motion.li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div variants={footerItem}>
             <h2 className="text-sm font-bold text-[var(--public-text-primary)]">
               اطلاعات تماس
             </h2>
@@ -111,14 +129,17 @@ export function Footer() {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-[var(--public-border)] pt-6 text-sm text-[var(--public-text-muted)] md:flex-row md:items-center md:justify-between">
+        <motion.div
+          className="mt-10 flex flex-col gap-3 border-t border-[var(--public-border)] pt-6 text-sm text-[var(--public-text-muted)] md:flex-row md:items-center md:justify-between"
+          variants={footerItem}
+        >
           <p>© {currentYear} بهگامان نواگستر صبا. تمامی حقوق محفوظ است.</p>
           <p>طراحی و توسعه سایت توسط Mohamad Reza Rajabi</p>
-        </div>
+        </motion.div>
       </div>
-    </footer>
+    </motion.footer>
   );
 }

@@ -1,8 +1,17 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Package, Tags } from "lucide-react";
 
+import {
+  cardGridContainer,
+  cardReveal,
+  sectionHeaderReveal,
+  smoothEase,
+} from "@/components/motion/variants";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ProductTableRow } from "@/features/product/types";
@@ -23,11 +32,18 @@ export function PublicProductGrid({
   sidebar,
 }: PublicProductGridProps) {
   const visibleProducts = limit ? products.slice(0, limit) : products;
+  const reduceMotion = useReducedMotion();
 
   return (
     <section className="bg-(--public-bg-alt) py-16 sm:py-24">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <motion.div
+          className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+          initial={reduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.35 }}
+          variants={sectionHeaderReveal}
+        >
           <div className="max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-(--public-border) bg-(--public-surface) px-3 py-2 text-sm font-medium text-(--public-text-secondary)">
               <Package className="size-4 text-(--brand-highlight)" />
@@ -52,7 +68,7 @@ export function PublicProductGrid({
               <ArrowLeft className="size-4" />
             </Button>
           ) : null}
-        </div>
+        </motion.div>
 
         <div
           className={cn(
@@ -61,24 +77,37 @@ export function PublicProductGrid({
           )}
         >
           {sidebar ? (
-            <div className="min-w-0 self-start lg:sticky lg:top-24">
+            <motion.div
+              className="min-w-0 self-start lg:sticky lg:top-24"
+              initial={reduceMotion ? false : { opacity: 0, x: 18 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.5, ease: smoothEase }}
+            >
               {sidebar}
-            </div>
+            </motion.div>
           ) : null}
 
-          <div
+          <motion.div
             className={cn(
               "grid min-w-0 gap-5 sm:grid-cols-2",
               sidebar ? "xl:grid-cols-3" : "lg:grid-cols-3",
             )}
+            initial={reduceMotion ? false : "hidden"}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.14 }}
+            variants={cardGridContainer}
           >
             {visibleProducts.map((product) => {
               const hasImage = product.imageKey.trim().length > 0;
 
               return (
-                <article
+                <motion.article
                   key={product.id}
                   className="group overflow-hidden rounded-2xl border border-(--public-border) bg-(--public-surface) shadow-[0_1px_2px_rgba(0,0,0,0.28)] transition duration-200 hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated) hover:shadow-[0_8px_24px_rgba(0,0,0,0.30)]"
+                  variants={cardReveal}
+                  whileHover={reduceMotion ? undefined : { y: -6 }}
+                  transition={{ duration: 0.22 }}
                 >
                   <div className="relative h-56 overflow-hidden bg-(--public-bg) sm:h-64">
                     {hasImage ? (
@@ -120,10 +149,10 @@ export function PublicProductGrid({
                       </span>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
