@@ -28,6 +28,14 @@ export const contactMessageFieldNames = [
   "message",
 ] as const satisfies readonly (keyof CreateContactMessageInput)[];
 
+export const deleteContactMessageSchema = z.object({
+  id: z.string().min(1),
+});
+
+export type DeleteContactMessageInput = z.infer<
+  typeof deleteContactMessageSchema
+>;
+
 export const updateContactMessageStatusSchema = z.object({
   id: z.string().cuid(),
   status: z.enum(["NEW", "READ"]),
