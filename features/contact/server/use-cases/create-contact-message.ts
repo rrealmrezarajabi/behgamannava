@@ -1,4 +1,3 @@
-// features/contact/server/use-cases/create-contact-message.ts
 import "server-only";
 
 import prisma from "@/shared/db/prisma";

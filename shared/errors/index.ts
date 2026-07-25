@@ -65,11 +65,3 @@ export class ServiceSlugAlreadyExistsError extends AppError {
     super(message, "SERVICE_SLUG_EXISTS");
   }
 }
-
-export class RateLimitError extends AppError {
-  constructor(
-    message = "تعداد درخواست‌های شما بیش از حد مجاز است، کمی صبر کنید",
-  ) {
-    super(message, "RATE_LIMITED");
-  }
-}
