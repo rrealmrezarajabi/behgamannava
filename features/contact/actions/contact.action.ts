@@ -13,6 +13,8 @@ import { deleteContactMessage } from "@/features/contact/server/use-cases/delete
 import { updateContactMessageStatus } from "@/features/contact/server/use-cases/update-contact-message-status";
 import { toActionErrorResult } from "@/shared/errors/to-action-result";
 import type { ActionResult } from "@/shared/types/action-result";
+import { getClientIp } from "@/shared/rate-limit/get-client-ip";
+import { contactFormRateLimit } from "@/shared/rate-limit/limiter";
 
 type ContactMessageDTO = Pick<
   ContactMessage,
@@ -40,6 +42,18 @@ function toContactMessageDTO(message: ContactMessage): ContactMessageDTO {
 export async function submitContactMessageAction(
   input: unknown,
 ): Promise<SubmitContactMessageActionResult> {
+  const ip = await getClientIp();
+  const { success: withinLimit,reset } = await contactFormRateLimit.limit(ip);
+
+  if (!withinLimit) {
+    const minutesLeft = Math.ceil((reset - Date.now()) / 1000 / 60);
+    return {
+      success: false,
+      code: "RATE_LIMITED",
+      message: `شما به سقف ارسال پیام رسیده‌اید. لطفاً ${minutesLeft} دقیقه دیگر دوباره تلاش کنید`,
+    };
+  }
+
   const parsed = createContactMessageSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -53,13 +67,8 @@ export async function submitContactMessageAction(
 
   try {
     const message = await createContactMessage(parsed.data);
-
     revalidateContactMessagePages();
-
-    return {
-      success: true,
-      data: toContactMessageDTO(message),
-    };
+    return { success: true, data: toContactMessageDTO(message) };
   } catch (error) {
     return toActionErrorResult(error);
   }
