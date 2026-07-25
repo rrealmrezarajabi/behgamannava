@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { LayoutDashboard, Menu, MessageCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +21,11 @@ const navLinks = [
   { href: "/products", label: "محصولات" },
 ];
 
-export function Navbar() {
+type NavbarProps = {
+  showAdminLink?: boolean;
+};
+
+export function Navbar({ showAdminLink = false }: NavbarProps) {
   const pathname = usePathname();
 
   return (
@@ -42,10 +46,15 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="ناوبری اصلی">
+        <nav
+          className="hidden items-center gap-5 md:flex"
+          aria-label="ناوبری اصلی"
+        >
           {navLinks.map((link) => {
             const isActive =
-              link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+              link.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(link.href);
 
             return (
               <Button
@@ -55,7 +64,7 @@ export function Navbar() {
                 className={cn(
                   "rounded-xl px-4 text-[var(--public-text-secondary)] hover:bg-[rgba(148,163,184,0.10)] hover:text-[var(--public-text-primary)] focus-visible:ring-[var(--brand-focus-ring)]",
                   isActive &&
-                    "bg-[rgba(37,99,235,0.14)] text-[var(--brand-highlight)] hover:bg-[rgba(37,99,235,0.18)] hover:text-[var(--brand-highlight)]"
+                    "bg-[rgba(37,99,235,0.14)] text-[var(--brand-highlight)] hover:bg-[rgba(37,99,235,0.18)] hover:text-[var(--brand-highlight)]",
                 )}
                 render={<Link href={link.href} />}
               >
@@ -65,14 +74,26 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center md:flex">
+        <div className="hidden items-center gap-3 md:flex">
           <Button
             size="sm"
-            className="h-9 rounded-xl bg-[var(--brand-primary)] px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-focus-ring)]"
+            className="h-9 gap-2 rounded-xl bg-[var(--brand-primary)] px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-focus-ring)]"
             render={<Link href="/contact" />}
           >
-            درخواست مشاوره
+            <MessageCircle className="size-4" aria-hidden="true" />
+            <span>درخواست مشاوره</span>
           </Button>
+
+          {showAdminLink && (
+            <Button
+              size="sm"
+              className="h-9 gap-2 rounded-xl bg-[var(--brand-primary)] px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-focus-ring)]"
+              render={<Link href="/admin" />}
+            >
+              <LayoutDashboard className="size-4" aria-hidden="true" />
+              <span>پنل مدیریت</span>
+            </Button>
+          )}
         </div>
 
         <Sheet>
@@ -107,7 +128,7 @@ export function Navbar() {
                       (link.href === "/"
                         ? pathname === "/"
                         : pathname.startsWith(link.href)) &&
-                        "bg-[rgba(37,99,235,0.14)] text-[var(--brand-highlight)]"
+                        "bg-[rgba(37,99,235,0.14)] text-[var(--brand-highlight)]",
                     )}
                   >
                     {link.label}
@@ -116,6 +137,14 @@ export function Navbar() {
               ))}
             </nav>
             <div className="mt-auto grid gap-2 border-t border-[var(--public-border)] p-4">
+              {showAdminLink && (
+                <SheetClose render={<Link href="/admin" />}>
+                  <span className="flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-primary-hover)]">
+                    <LayoutDashboard className="size-4" aria-hidden="true" />
+                    پنل مدیریت
+                  </span>
+                </SheetClose>
+              )}
               <Button
                 className="rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)]"
                 render={<Link href="/contact" />}
