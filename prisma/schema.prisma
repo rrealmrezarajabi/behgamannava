@@ -56,3 +56,21 @@ model Service {
 
 }
 
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  status    MessageStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  REPLIED
+}
