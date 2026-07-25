@@ -1,0 +1,28 @@
+import { z } from "zod";
+
+export const createContactMessageSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "نام الزامی است")
+    .max(120, "نام نمی‌تواند بیش از ۱۲۰ کاراکتر باشد"),
+  email: z.string().trim().email("ایمیل معتبر نیست"),
+  message: z
+    .string()
+    .trim()
+    .min(10, "پیام باید حداقل ۱۰ کاراکتر باشد")
+    .max(3000, "پیام نمی‌تواند بیش از ۳۰۰۰ کاراکتر باشد"),
+});
+
+export type CreateContactMessageInput = z.infer<
+  typeof createContactMessageSchema
+>;
+
+export const updateContactMessageStatusSchema = z.object({
+  id: z.string().cuid(),
+  status: z.enum(["NEW", "READ", "REPLIED"]),
+});
+
+export type UpdateContactMessageStatusInput = z.infer<
+  typeof updateContactMessageStatusSchema
+>;
