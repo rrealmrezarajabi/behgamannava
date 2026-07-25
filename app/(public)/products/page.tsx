@@ -47,15 +47,18 @@ export default async function ProductsPage({
         </div>
       </section>
 
-      {categories.length > 0 ? (
-        <ProductCategoryFilter
-          categories={categories}
-          selectedCategorySlug={selectedCategorySlug}
-        />
-      ) : null}
-
       {products.length > 0 ? (
-        <PublicProductGrid products={products} />
+        <PublicProductGrid
+          products={products}
+          sidebar={
+            categories.length > 0 ? (
+              <ProductCategoryFilter
+                categories={categories}
+                selectedCategorySlug={selectedCategorySlug}
+              />
+            ) : null
+          }
+        />
       ) : (
         <section className="bg-(--public-bg-alt) py-16 sm:py-24">
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
