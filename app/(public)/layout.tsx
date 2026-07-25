@@ -7,7 +7,7 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="flex min-h-full flex-col bg-[var(--public-bg)] text-[var(--public-text-primary)]">
+    <div className="flex min-h-full flex-col bg-(--public-bg) text-(--public-text-primary)">
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
