@@ -1,9 +1,31 @@
 import { Package } from "lucide-react";
 
-import { PublicProductGrid, getProducts } from "@/features/product";
+import { getCategories } from "@/features/category";
+import {
+  ProductCategoryFilter,
+  PublicProductGrid,
+  getProducts,
+} from "@/features/product";
 
-export default async function ProductsPage() {
-  const products = await getProducts();
+type ProductsPageProps = {
+  searchParams?: Promise<{
+    category?: string | string[];
+  }>;
+};
+
+function getSelectedCategorySlug(category?: string | string[]) {
+  return Array.isArray(category) ? category[0] : category;
+}
+
+export default async function ProductsPage({
+  searchParams,
+}: ProductsPageProps) {
+  const params = await searchParams;
+  const selectedCategorySlug = getSelectedCategorySlug(params?.category);
+  const [products, categories] = await Promise.all([
+    getProducts(selectedCategorySlug),
+    getCategories(),
+  ]);
 
   return (
     <>
@@ -26,7 +48,17 @@ export default async function ProductsPage() {
       </section>
 
       {products.length > 0 ? (
-        <PublicProductGrid products={products} />
+        <PublicProductGrid
+          products={products}
+          sidebar={
+            categories.length > 0 ? (
+              <ProductCategoryFilter
+                categories={categories}
+                selectedCategorySlug={selectedCategorySlug}
+              />
+            ) : null
+          }
+        />
       ) : (
         <section className="bg-(--public-bg-alt) py-16 sm:py-24">
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">

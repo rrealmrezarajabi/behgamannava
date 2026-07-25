@@ -1,3 +1,4 @@
+export { ProductCategoryFilter } from "./components/product-category-filter";
 export { ProductTable } from "./components/product-table";
 export { ProductCreateDialog } from "./components/product-create-dialog";
 export { PublicProductGrid } from "./components/public-product-grid";

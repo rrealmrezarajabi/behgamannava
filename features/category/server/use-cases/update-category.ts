@@ -1,4 +1,5 @@
 import { generateSlug } from "@/lib/slug-generator";
+import { revalidateTag } from "next/cache";
 import prisma from "@/shared/db/prisma";
 import { DuplicateSlugError } from "@/shared/errors";
 import type { UpdateCategoryInput } from "@/features/category/types";
@@ -14,11 +15,16 @@ export async function updateCategory(input: UpdateCategoryInput) {
     throw new DuplicateSlugError();
   }
 
-  return prisma.category.update({
+  const category = await prisma.category.update({
     where: { id: input.id },
     data: {
       name: input.name,
       slug,
     },
   });
+
+  revalidateTag("categories", "max");
+  revalidateTag("products", "max");
+
+  return category;
 }

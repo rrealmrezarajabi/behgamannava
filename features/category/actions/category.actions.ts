@@ -26,6 +26,12 @@ function toCategoryActionData(category: Category): CategoryActionData {
   };
 }
 
+function revalidateCategoryPages() {
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/admin/categories");
+}
+
 export async function createCategoryAction(
   input: unknown,
 ): Promise<CreateCategoryActionResult> {
@@ -43,7 +49,7 @@ export async function createCategoryAction(
 
     const category = await createCategory(parsed.data);
 
-    revalidatePath("/admin/categories");
+    revalidateCategoryPages();
 
     return {
       success: true,
@@ -71,7 +77,7 @@ export async function deleteCategoryAction(
 
     await deleteCategory(parsed.data);
 
-    revalidatePath("/admin/categories");
+    revalidateCategoryPages();
 
     return {
       success: true,
@@ -99,7 +105,7 @@ export async function updateCategoryAction(
 
     const category = await updateCategory(parsed.data);
 
-    revalidatePath("/admin/categories");
+    revalidateCategoryPages();
 
     return {
       success: true,

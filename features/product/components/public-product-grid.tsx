@@ -1,14 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowLeft, Package, Tags } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { ProductTableRow } from "@/features/product/types";
 
 type PublicProductGridProps = {
   products: ProductTableRow[];
   limit?: number;
   showViewAll?: boolean;
+  sidebar?: ReactNode;
 };
 
 const priceFormatter = new Intl.NumberFormat("fa-IR");
@@ -17,6 +20,7 @@ export function PublicProductGrid({
   products,
   limit,
   showViewAll = false,
+  sidebar,
 }: PublicProductGridProps) {
   const visibleProducts = limit ? products.slice(0, limit) : products;
 
@@ -50,58 +54,76 @@ export function PublicProductGrid({
           ) : null}
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleProducts.map((product) => {
-            const hasImage = product.imageKey.trim().length > 0;
+        <div
+          className={cn(
+            "mt-10",
+            sidebar && "grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]",
+          )}
+        >
+          {sidebar ? (
+            <div className="min-w-0 self-start lg:sticky lg:top-24">
+              {sidebar}
+            </div>
+          ) : null}
 
-            return (
-              <article
-                key={product.id}
-                className="group overflow-hidden rounded-2xl border border-(--public-border) bg-(--public-surface) shadow-[0_1px_2px_rgba(0,0,0,0.28)] transition duration-200 hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated) hover:shadow-[0_8px_24px_rgba(0,0,0,0.30)]"
-              >
-                <div className="relative h-56 overflow-hidden bg-(--public-bg) sm:h-64">
-                  {hasImage ? (
-                    <Image
-                      src={product.imageUrl}
-                      alt={product.title}
-                      fill
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition duration-300 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center bg-(--public-surface-elevated)">
-                      <Package className="size-12 text-(--brand-highlight)" />
+          <div
+            className={cn(
+              "grid min-w-0 gap-5 sm:grid-cols-2",
+              sidebar ? "xl:grid-cols-3" : "lg:grid-cols-3",
+            )}
+          >
+            {visibleProducts.map((product) => {
+              const hasImage = product.imageKey.trim().length > 0;
+
+              return (
+                <article
+                  key={product.id}
+                  className="group overflow-hidden rounded-2xl border border-(--public-border) bg-(--public-surface) shadow-[0_1px_2px_rgba(0,0,0,0.28)] transition duration-200 hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated) hover:shadow-[0_8px_24px_rgba(0,0,0,0.30)]"
+                >
+                  <div className="relative h-56 overflow-hidden bg-(--public-bg) sm:h-64">
+                    {hasImage ? (
+                      <Image
+                        src={product.imageUrl}
+                        alt={product.title}
+                        fill
+                        sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center bg-(--public-surface-elevated)">
+                        <Package className="size-12 text-(--brand-highlight)" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-6">
+                    <div className="flex items-center gap-2 text-sm font-medium text-(--public-text-muted)">
+                      <Tags className="size-4 text-(--brand-highlight)" />
+                      <span>{product.category.name}</span>
                     </div>
-                  )}
-                </div>
 
-                <div className="p-6">
-                  <div className="flex items-center gap-2 text-sm font-medium text-(--public-text-muted)">
-                    <Tags className="size-4 text-(--brand-highlight)" />
-                    <span>{product.category.name}</span>
+                    <h3 className="mt-4 line-clamp-2 min-h-16 text-xl font-bold leading-8 text-(--public-text-primary)">
+                      {product.title}
+                    </h3>
+
+                    <p className="mt-3 line-clamp-3 min-h-19.5 text-sm leading-7 text-(--public-text-secondary)">
+                      {product.description ||
+                        "برای دریافت جزئیات فنی و موجودی این محصول با تیم بهگامان تماس بگیرید."}
+                    </p>
+
+                    <div className="mt-6 flex items-center justify-between gap-4 border-t border-(--public-border) pt-5">
+                      <span className="text-sm font-medium text-(--public-text-muted)">
+                        قیمت
+                      </span>
+                      <span className="text-lg font-bold text-(--public-text-primary)">
+                        {priceFormatter.format(product.price)} تومان
+                      </span>
+                    </div>
                   </div>
-
-                  <h3 className="mt-4 line-clamp-2 min-h-16 text-xl font-bold leading-8 text-(--public-text-primary)">
-                    {product.title}
-                  </h3>
-
-                  <p className="mt-3 line-clamp-3 min-h-19.5 text-sm leading-7 text-(--public-text-secondary)">
-                    {product.description ||
-                      "برای دریافت جزئیات فنی و موجودی این محصول با تیم بهگامان تماس بگیرید."}
-                  </p>
-
-                  <div className="mt-6 flex items-center justify-between gap-4 border-t border-(--public-border) pt-5">
-                    <span className="text-sm font-medium text-(--public-text-muted)">
-                      قیمت
-                    </span>
-                    <span className="text-lg font-bold text-(--public-text-primary)">
-                      {priceFormatter.format(product.price)} تومان
-                    </span>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
