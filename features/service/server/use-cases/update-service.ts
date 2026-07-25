@@ -1,6 +1,7 @@
 import "server-only";
 
 import { generateSlug } from "@/lib/slug-generator";
+import { revalidateTag } from "next/cache";
 import prisma from "@/shared/db/prisma";
 import { NotFoundError, ServiceSlugAlreadyExistsError } from "@/shared/errors";
 import { deleteFile } from "@/shared/storage/local-storage";
@@ -41,6 +42,8 @@ export async function updateService(input: UpdateServiceInput) {
   if (currentService.imageKey !== input.imageKey) {
     await deleteFile(currentService.imageKey);
   }
+
+  revalidateTag("services", "max");
 
   return service;
 }
