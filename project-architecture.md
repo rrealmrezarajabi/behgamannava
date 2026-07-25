@@ -40,6 +40,11 @@ app/
     login/
       page.tsx
   (public)/
+    products/
+      page.tsx
+    services/
+      page.tsx
+    layout.tsx
     page.tsx
   admin/
     categories/
@@ -66,6 +71,15 @@ components/
     admin-header.tsx
     admin-nav-items.ts
     admin-sidebar.tsx
+    footer.tsx
+    hero-profile-card.tsx
+    hero.tsx
+    navbar.tsx
+    public-page-hero.tsx
+  motion/
+    variants.ts
+  shared/
+    image-upload.tsx
   ui/
     alert-dialog.tsx
     avatar.tsx
@@ -84,6 +98,7 @@ components/
     textarea.tsx
 docs/
   ARCHITECTURE.md
+  BEHGAMAN_DESIGN_SYSTEM_v2_DARK.md
   ERROR_HANDLING.md
 features/
   auth/
@@ -113,6 +128,7 @@ features/
     server/
       queries/
         get-categories-admin.ts
+        get-categories.ts
       use-cases/
         create-category.ts
         delete-category.ts
@@ -120,6 +136,63 @@ features/
     types/
       category.types.ts
       index.ts
+    index.ts
+  product/
+    actions/
+      product.actions.ts
+    components/
+      create-product-form.tsx
+      delete-product-button.tsx
+      product-category-filter.tsx
+      product-create-dialog.tsx
+      product-table.tsx
+      public-product-grid.tsx
+      update-product-dialog.tsx
+      update-product-form.tsx
+    schemas/
+      product.schema.ts
+    server/
+      queries/
+        get-products-admin.ts
+        get-products.ts
+      use-cases/
+        create-product.ts
+        delete-product.ts
+        update-product.ts
+    types/
+      actions.ts
+      dto.ts
+      index.ts
+      inputs.ts
+      ui.ts
+    index.ts
+  service/
+    actions/
+      service.actions.ts
+    components/
+      create-service-form.tsx
+      delete-service-button.tsx
+      public-service-grid.tsx
+      service-create-dialog.tsx
+      service-table.tsx
+      update-service-dialog.tsx
+      update-service-form.tsx
+    schemas/
+      service.schema.ts
+    server/
+      queries/
+        get-services-admin.ts
+        get-services.ts
+      use-cases/
+        create-service.ts
+        delete-service.ts
+        update-service.ts
+    types/
+      actions.ts
+      dto.ts
+      index.ts
+      inputs.ts
+      ui.ts
     index.ts
 lib/
   slug-generator.ts
@@ -132,15 +205,29 @@ prisma/
       migration.sql
     20260721100329_add_price_to_product/
       migration.sql
+    20260722123527_make_product_description_optional/
+      migration.sql
+    20260723071751_add_service_model/
+      migration.sql
     migration_lock.toml
   schema.prisma
   seed.ts
 public/
-  file.svg
-  globe.svg
-  next.svg
-  vercel.svg
-  window.svg
+  images/
+    Hero/
+      hero-1.png
+      hero-2.png
+      hero-3.png
+      hero-4.png
+    products/
+      .gitkeep
+    services/
+      .gitkeep
+      1770114236851-network.png
+      1770114942549-network.png
+      1770114950290-santreal.png
+      1770114955639-tamirat.png
+    profile.jpg
 shared/
   auth/
     auth.ts
