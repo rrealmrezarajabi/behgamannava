@@ -1,6 +1,7 @@
 import "server-only";
 
 import { generateSlug } from "@/lib/slug-generator";
+import { revalidateTag } from "next/cache";
 import prisma from "@/shared/db/prisma";
 import { ServiceSlugAlreadyExistsError } from "@/shared/errors";
 import type { CreateServiceInput } from "@/features/service/types";
@@ -24,6 +25,8 @@ export async function createService(input: CreateServiceInput) {
       imageKey: input.imageKey,
     },
   });
+
+  revalidateTag("services", "max");
 
   return service;
 }

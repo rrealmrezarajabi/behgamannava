@@ -29,6 +29,12 @@ function toServiceDTO(service: Service): ServiceDTO {
   };
 }
 
+function revalidateServicePages() {
+  revalidatePath("/");
+  revalidatePath("/services");
+  revalidatePath("/admin/services");
+}
+
 export async function createServiceAction(
   input: unknown,
 ): Promise<ServiceActionResult> {
@@ -56,7 +62,7 @@ export async function createServiceAction(
   try {
     const service = await createService(parsed.data);
 
-    revalidatePath("/admin/services");
+    revalidateServicePages();
 
     return {
       success: true,
@@ -94,7 +100,7 @@ export async function deleteServiceAction(
   try {
     const deletedService = await deleteService(parsed.data);
 
-    revalidatePath("/admin/services");
+    revalidateServicePages();
 
     return {
       success: true,
@@ -132,7 +138,7 @@ export async function updateServiceAction(
   try {
     const service = await updateService(parsed.data);
 
-    revalidatePath("/admin/services");
+    revalidateServicePages();
 
     return {
       success: true,

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { revalidateTag } from "next/cache";
 import prisma from "@/shared/db/prisma";
 import { deleteFile } from "@/shared/storage/local-storage";
 import type { DeleteServiceInput } from "@/features/service/types";
@@ -14,6 +15,8 @@ export async function deleteService(input: DeleteServiceInput) {
   });
 
   await deleteFile(service.imageKey);
+
+  revalidateTag("services", "max");
 
   return {
     id: service.id,
