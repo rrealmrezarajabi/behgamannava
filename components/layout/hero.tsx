@@ -35,7 +35,7 @@ export function Hero() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-72px)] overflow-hidden bg-[var(--public-bg)]">
+    <section className="relative isolate flex min-h-[calc(100svh-72px)] overflow-hidden bg-(--public-bg)">
       <motion.div
         className="absolute inset-0"
         initial={reduceMotion ? false : "hidden"}
@@ -65,28 +65,28 @@ export function Hero() {
           variants={landingHeroContainer}
         >
           <motion.div
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--public-border-strong)] bg-[rgba(16,28,47,0.72)] px-3 py-2 text-sm font-medium text-[var(--public-text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur"
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-(--public-border-strong) bg-[rgba(16,28,47,0.72)] px-3 py-2 text-sm font-medium text-(--public-text-secondary) shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur"
             variants={landingHeroItem}
           >
-            <CheckCircle2 className="size-4 text-[var(--brand-highlight)]" />
+            <CheckCircle2 className="size-4 text-(--brand-highlight)" />
             خدمات فنی مهندسی برای سازمان‌ها و کسب‌وکارها
           </motion.div>
 
           <motion.h1
-            className="max-w-3xl text-4xl font-bold leading-[1.3] text-[var(--public-text-primary)] sm:text-5xl lg:text-[60px] lg:leading-[76px]"
+            className="max-w-3xl text-4xl font-bold leading-[1.3] text-(--public-text-primary) sm:text-5xl lg:text-[60px] lg:leading-19"
             variants={landingHeroItem}
           >
             بهگامان نواگستر صبا
           </motion.h1>
           <motion.p
-            className="mt-5 max-w-2xl text-xl font-semibold leading-9 text-[var(--brand-highlight)] sm:text-2xl"
+            className="mt-5 max-w-2xl text-xl font-semibold leading-9 text-(--brand-highlight) sm:text-2xl"
             variants={landingHeroItem}
           >
             شبکه، ماشین‌های اداری و سیستم‌های امنیتی با اجرای دقیق و پشتیبانی
             پاسخ‌گو
           </motion.p>
           <motion.p
-            className="mt-5 max-w-2xl text-base leading-8 text-[var(--public-text-secondary)] sm:text-lg"
+            className="mt-5 max-w-2xl text-base leading-8 text-(--public-text-secondary) sm:text-lg"
             variants={landingHeroItem}
           >
             از طراحی و پیاده‌سازی زیرساخت شبکه تا نصب تجهیزات حفاظتی، فروش
@@ -100,7 +100,7 @@ export function Hero() {
           >
             <Button
               size="lg"
-              className="h-[52px] rounded-xl bg-[var(--brand-primary)] px-6 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-focus-ring)]"
+              className="h-13 rounded-xl bg-(--brand-primary) px-6 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-(--brand-primary-hover) focus-visible:ring-(--brand-focus-ring)"
               render={<Link href="/services" />}
             >
               مشاهده خدمات
@@ -109,7 +109,7 @@ export function Hero() {
             <Button
               variant="outline"
               size="lg"
-              className="h-[52px] rounded-xl border-[var(--public-border-strong)] px-6 text-[var(--public-text-secondary)] hover:border-[var(--brand-highlight)] hover:bg-[#172338] hover:text-[var(--public-text-primary)] focus-visible:ring-[var(--brand-focus-ring)]"
+              className="h-13 rounded-xl border-(--public-border-strong) px-6 text-(--public-text-secondary) hover:border-(--brand-highlight) hover:bg-[#172338] hover:text-(--public-text-primary) focus-visible:ring-(--brand-focus-ring)"
               render={<Link href="/contact" />}
             >
               دریافت مشاوره
@@ -123,23 +123,23 @@ export function Hero() {
             {capabilities.map((item) => (
               <motion.div
                 key={item.label}
-                className="flex min-h-16 items-center gap-3 rounded-2xl border border-[var(--public-border)] bg-[rgba(16,28,47,0.78)] px-4 py-3 text-sm font-semibold text-[var(--public-text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur transition-colors hover:border-[var(--public-border-strong)] hover:bg-[var(--public-surface-elevated)]"
+                className="flex min-h-16 items-center gap-3 rounded-2xl border border-(--public-border) bg-[rgba(16,28,47,0.78)] px-4 py-3 text-sm font-semibold text-(--public-text-primary) shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur transition-colors hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated)"
                 whileHover={reduceMotion ? undefined : { y: -4, scale: 1.02 }}
                 transition={{ duration: 0.2 }}
               >
-                <item.icon className="size-5 text-[var(--brand-highlight)]" />
+                <item.icon className="size-5 text-(--brand-highlight)" />
                 <span>{item.label}</span>
               </motion.div>
             ))}
           </motion.div>
 
           <motion.div
-            className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-[var(--public-text-secondary)]"
+            className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-(--public-text-secondary)"
             variants={landingHeroItem}
           >
             {trustPoints.map((point) => (
               <span key={point} className="inline-flex items-center gap-2">
-                <span className="size-1.5 rounded-full bg-[var(--brand-highlight)]" />
+                <span className="size-1.5 rounded-full bg-(--brand-highlight)" />
                 {point}
               </span>
             ))}

@@ -37,13 +37,13 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
 
   return (
     <motion.header
-      className="sticky top-0 z-40 border-b border-[var(--public-border)] bg-[rgba(7,17,31,0.86)] backdrop-blur-2xl"
+      className="sticky top-0 z-40 border-b border-(--public-border) bg-[rgba(7,17,31,0.86)] backdrop-blur-2xl"
       initial={reduceMotion ? false : { y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.55, ease: smoothEase }}
     >
       <motion.div
-        className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-18 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
         initial={reduceMotion ? false : "hidden"}
         animate="visible"
         variants={navbarContainer}
@@ -51,14 +51,14 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
         <motion.div variants={navbarItem}>
           <Link
             href="/"
-            className="group flex items-center rounded-md outline-none transition-colors focus-visible:ring-3 focus-visible:ring-[var(--brand-focus-ring)]"
+            className="group flex items-center rounded-md outline-none transition-colors focus-visible:ring-3 focus-visible:ring-(--brand-focus-ring)"
             aria-label="خانه"
           >
             <span className="flex flex-col">
-              <span className="text-base font-bold leading-6 text-[var(--public-text-primary)] transition-colors group-hover:text-[var(--brand-highlight)] sm:text-lg">
+              <span className="text-base font-bold leading-6 text-(--public-text-primary) transition-colors group-hover:text-(--brand-highlight) sm:text-lg">
                 بهگامان نواگستر صبا
               </span>
-              <span className="text-xs font-medium text-[var(--public-text-muted)]">
+              <span className="text-xs font-medium text-(--public-text-muted)">
                 فنی مهندسی شبکه و تجهیزات اداری
               </span>
             </span>
@@ -82,9 +82,9 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
                 variant="ghost"
                 size="sm"
                 className={cn(
-                  "relative isolate overflow-hidden rounded-xl px-4 text-[var(--public-text-secondary)] duration-150 ease-out hover:bg-[rgba(148,163,184,0.10)] hover:text-[var(--public-text-primary)] focus-visible:ring-[var(--brand-focus-ring)]",
+                  "relative isolate overflow-hidden rounded-xl px-4 text-(--public-text-secondary) duration-150 ease-out hover:bg-[rgba(148,163,184,0.10)] hover:text-(--public-text-primary) focus-visible:ring-(--brand-focus-ring)",
                   isActive &&
-                    "text-[var(--brand-highlight)] hover:text-[var(--brand-highlight)]",
+                    "text-(--brand-highlight) hover:text-(--brand-highlight)",
                 )}
                 render={<Link href={link.href} />}
               >
@@ -116,7 +116,7 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
           >
             <Button
               size="sm"
-              className="h-9 gap-2 rounded-xl bg-[var(--brand-primary)] px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-focus-ring)]"
+              className="h-9 gap-2 rounded-xl bg-(--brand-primary) px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-(--brand-primary-hover) focus-visible:ring-(--brand-focus-ring)"
               render={<Link href="/contact" />}
             >
               <MessageCircle className="size-4" aria-hidden="true" />
@@ -132,7 +132,7 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
             >
               <Button
                 size="sm"
-                className="h-9 gap-2 rounded-xl bg-[var(--brand-primary)] px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-focus-ring)]"
+                className="h-9 gap-2 rounded-xl bg-(--brand-primary) px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-(--brand-primary-hover) focus-visible:ring-(--brand-focus-ring)"
                 render={<Link href="/admin" />}
               >
                 <LayoutDashboard className="size-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
                 <Button
                   variant="outline"
                   size="icon-sm"
-                  className="border-[var(--public-border-strong)] text-[var(--public-text-primary)] hover:bg-[rgba(148,163,184,0.10)] md:hidden"
+                  className="border-(--public-border-strong) text-(--public-text-primary) hover:bg-[rgba(148,163,184,0.10)] md:hidden"
                   aria-label="باز کردن منو"
                 />
               }
@@ -159,10 +159,10 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
             <SheetContent
               side="right"
               closeButtonClassName="left-3 right-auto"
-              className="w-[84vw] max-w-sm border-[var(--public-border)] bg-[var(--public-surface)] p-0 text-[var(--public-text-primary)]"
+              className="w-[84vw] max-w-sm border-(--public-border) bg-(--public-surface) p-0 text-(--public-text-primary)"
             >
-              <SheetHeader className="border-b border-[var(--public-border)] p-5 text-right">
-                <SheetTitle className="text-[var(--public-text-primary)]">
+              <SheetHeader className="border-b border-(--public-border) p-5 text-right">
+                <SheetTitle className="text-(--public-text-primary)">
                   بهگامان نواگستر صبا
                 </SheetTitle>
               </SheetHeader>
@@ -177,11 +177,11 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
                   >
                     <motion.span
                       className={cn(
-                        "block rounded-xl px-3 py-3 text-sm font-medium text-[var(--public-text-secondary)] transition-colors hover:bg-[var(--public-surface-hover)] hover:text-[var(--public-text-primary)]",
+                        "block rounded-xl px-3 py-3 text-sm font-medium text-(--public-text-secondary) transition-colors hover:bg-(--public-surface-hover) hover:text-(--public-text-primary)",
                         (link.href === "/"
                           ? pathname === "/"
                           : pathname.startsWith(link.href)) &&
-                          "bg-[rgba(37,99,235,0.14)] text-[var(--brand-highlight)]",
+                          "bg-[rgba(37,99,235,0.14)] text-(--brand-highlight)",
                       )}
                       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                     >
@@ -190,17 +190,17 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
                   </SheetClose>
                 ))}
               </nav>
-              <div className="mt-auto grid gap-2 border-t border-[var(--public-border)] p-4">
+              <div className="mt-auto grid gap-2 border-t border-(--public-border) p-4">
                 {showAdminLink && (
                   <SheetClose render={<Link href="/admin" />}>
-                    <span className="flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-primary-hover)]">
+                    <span className="flex items-center justify-center gap-2 rounded-xl bg-(--brand-primary) px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-(--brand-primary-hover)">
                       <LayoutDashboard className="size-4" aria-hidden="true" />
                       پنل مدیریت
                     </span>
                   </SheetClose>
                 )}
                 <Button
-                  className="rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)]"
+                  className="rounded-xl bg-(--brand-primary) hover:bg-(--brand-primary-hover)"
                   render={<Link href="/contact" />}
                 >
                   درخواست مشاوره
