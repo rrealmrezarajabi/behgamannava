@@ -43,13 +43,14 @@ export async function submitContactMessageAction(
   input: unknown,
 ): Promise<SubmitContactMessageActionResult> {
   const ip = await getClientIp();
-  const { success: withinLimit } = await contactFormRateLimit.limit(ip);
+  const { success: withinLimit,reset } = await contactFormRateLimit.limit(ip);
 
   if (!withinLimit) {
+    const minutesLeft = Math.ceil((reset - Date.now()) / 1000 / 60);
     return {
       success: false,
       code: "RATE_LIMITED",
-      message: "تعداد درخواست‌های شما بیش از حد مجاز است، کمی صبر کنید",
+      message: `شما به سقف ارسال پیام رسیده‌اید. لطفاً ${minutesLeft} دقیقه دیگر دوباره تلاش کنید`,
     };
   }
 
