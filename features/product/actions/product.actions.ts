@@ -32,6 +32,12 @@ function toProductDTO(product: Product): ProductDTO {
   };
 }
 
+function revalidateProductPages() {
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/admin/products");
+}
+
 export async function createProductAction(
   input: unknown,
 ): Promise<ProductActionResult> {
@@ -59,7 +65,7 @@ export async function createProductAction(
   try {
     const product = await createProduct(parsed.data);
 
-    revalidatePath("/admin/products");
+    revalidateProductPages();
 
     return {
       success: true,
@@ -97,7 +103,7 @@ export async function deleteProductAction(
   try {
     const deletedProduct = await deleteProduct(parsed.data);
 
-    revalidatePath("/admin/products");
+    revalidateProductPages();
 
     return {
       success: true,
@@ -135,7 +141,7 @@ export async function updateProductAction(
   try {
     const product = await updateProduct(parsed.data);
 
-    revalidatePath("/admin/products");
+    revalidateProductPages();
 
     return {
       success: true,

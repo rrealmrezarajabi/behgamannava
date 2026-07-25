@@ -41,8 +41,7 @@ export function PublicProductGrid({
           {showViewAll ? (
             <Button
               variant="outline"
-              className="h-11 self-start rounded-xl border-(--public-border-strong) px-5 text-(--public-text-secondary) hover:border-(--brand-highlight) hover:bg-[#172338] hover:text-
-              [var(--public-text-primary)] focus-visible:ring-(--brand-focus-ring) md:self-auto"
+              className="h-11 self-start rounded-xl border-(--public-border-strong) px-5 text-(--public-text-secondary) hover:border-(--brand-highlight) hover:bg-[#172338] hover:text-(--public-text-primary) focus-visible:ring-(--brand-focus-ring) md:self-auto"
               render={<Link href="/products" />}
             >
               مشاهده همه محصولات
@@ -52,50 +51,57 @@ export function PublicProductGrid({
         </div>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleProducts.map((product) => (
-            <article
-              key={product.id}
-              className="group overflow-hidden rounded-2xl border border-(--public-border) bg-(--public-surface) shadow-[0_1px_2px_rgba(0,0,0,0.28)] transition duration-200 hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated) hover:shadow-[0_8px_24px_rgba(0,0,0,0.30)]"
-            >
-              <div className="relative aspec
-              t-[4/3] overflow-hidden bg-[var(--p
-              ublic-bg)]">
-                <Image
-                  src={product.imageUrl}
-                  alt={product.title}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition duration-300 group-hover:scale-[1.03]"
-                />
-              </div>
+          {visibleProducts.map((product) => {
+            const hasImage = product.imageKey.trim().length > 0;
 
-              <div className="p-6">
-                <div className="flex items-center gap-2 text-sm font-medium tex
-                t-[var(--public-text-muted)]">
-                  <Tags className="size-4 text-(--brand-highlight)" />
-                  <span>{product.category.name}</span>
+            return (
+              <article
+                key={product.id}
+                className="group overflow-hidden rounded-2xl border border-(--public-border) bg-(--public-surface) shadow-[0_1px_2px_rgba(0,0,0,0.28)] transition duration-200 hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated) hover:shadow-[0_8px_24px_rgba(0,0,0,0.30)]"
+              >
+                <div className="relative h-56 overflow-hidden bg-(--public-bg) sm:h-64">
+                  {hasImage ? (
+                    <Image
+                      src={product.imageUrl}
+                      alt={product.title}
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center bg-(--public-surface-elevated)">
+                      <Package className="size-12 text-(--brand-highlight)" />
+                    </div>
+                  )}
                 </div>
 
-                <h3 className="mt-4 line-clamp-2 min-h-16 text-xl font-bold leading-8 text-(--public-text-primary)">
-                  {product.title}
-                </h3>
+                <div className="p-6">
+                  <div className="flex items-center gap-2 text-sm font-medium text-(--public-text-muted)">
+                    <Tags className="size-4 text-(--brand-highlight)" />
+                    <span>{product.category.name}</span>
+                  </div>
 
-                <p className="mt-3 line-clamp-3 min-h-19.5 text-sm leading-7 text-(--public-text-secondary)">
-                  {product.description ||
-                    "برای دریافت جزئیات فنی و موجودی این محصول با تیم بهگامان تماس بگیرید."}
-                </p>
+                  <h3 className="mt-4 line-clamp-2 min-h-16 text-xl font-bold leading-8 text-(--public-text-primary)">
+                    {product.title}
+                  </h3>
 
-                <div className="mt-6 flex items-center justify-between gap-4 border-t border-(--public-border) pt-5">
-                  <span className="text-sm font-medium text-(--public-text-muted)">
-                    قیمت
-                  </span>
-                  <span className="text-lg font-bold text-(--public-text-primary)">
-                    {priceFormatter.format(product.price)} تومان
-                  </span>
+                  <p className="mt-3 line-clamp-3 min-h-19.5 text-sm leading-7 text-(--public-text-secondary)">
+                    {product.description ||
+                      "برای دریافت جزئیات فنی و موجودی این محصول با تیم بهگامان تماس بگیرید."}
+                  </p>
+
+                  <div className="mt-6 flex items-center justify-between gap-4 border-t border-(--public-border) pt-5">
+                    <span className="text-sm font-medium text-(--public-text-muted)">
+                      قیمت
+                    </span>
+                    <span className="text-lg font-bold text-(--public-text-primary)">
+                      {priceFormatter.format(product.price)} تومان
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
