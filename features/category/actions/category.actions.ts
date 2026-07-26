@@ -17,6 +17,7 @@ import type {
   DeleteCategoryActionResult,
   UpdateCategoryActionResult,
 } from "../types";
+import { auth } from "@/shared/auth/auth";
 
 function toCategoryActionData(category: Category): CategoryActionData {
   return {
@@ -35,6 +36,16 @@ function revalidateCategoryPages() {
 export async function createCategoryAction(
   input: unknown,
 ): Promise<CreateCategoryActionResult> {
+  const session = await auth();
+
+  if (!session?.user) {
+    return {
+      success: false,
+      code: "UNAUTHORIZED",
+      message: "اجازه دسترسی ندارید",
+    };
+  }
+
   try {
     const parsed = categorySchema.safeParse(input);
 
