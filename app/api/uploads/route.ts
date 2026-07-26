@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import type { UploadResponse } from "@/features/product/types";
 import { auth } from "@/shared/auth/auth";
+import { reportUnexpectedError } from "@/shared/errors/report-error";
 import { saveFile } from "@/shared/storage/local-storage";
 
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -69,7 +70,9 @@ export async function POST(request: Request) {
       success: true,
       data: { imageKey },
     } satisfies UploadResponse);
-  } catch {
+  } catch (error) {
+    reportUnexpectedError(error);
+
     return NextResponse.json(
       {
         success: false,
