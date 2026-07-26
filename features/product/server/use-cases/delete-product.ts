@@ -1,6 +1,7 @@
 import "server-only";
 
 import prisma from "@/shared/db/prisma";
+import { reportUnexpectedError } from "@/shared/errors/report-error";
 import { deleteFile } from "@/shared/storage/local-storage";
 import type { DeleteProductInput } from "@/features/product/types";
 import { revalidateTag } from "next/cache";
@@ -14,7 +15,11 @@ export async function deleteProduct(input: DeleteProductInput) {
     },
   });
 
-  await deleteFile(product.imageKey);
+  try {
+    await deleteFile(product.imageKey);
+  } catch (error) {
+    reportUnexpectedError(error);
+  }
 
   revalidateTag("products", "max");
 
