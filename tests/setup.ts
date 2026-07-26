@@ -49,6 +49,21 @@ vi.mock("next-auth/providers/credentials", () => ({
   default: vi.fn((config: unknown) => config),
 }));
 
+// next/server (used directly by Route Handlers) cannot be resolved outside
+// a real Next.js runtime either. Provide a minimal real-Response-based stand-in.
+vi.mock("next/server", () => ({
+  NextResponse: {
+    json: (body: unknown, init?: ResponseInit) =>
+      new Response(JSON.stringify(body), {
+        status: init?.status ?? 200,
+        headers: {
+          "content-type": "application/json",
+          ...(init?.headers ?? {}),
+        },
+      }),
+  },
+}));
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
