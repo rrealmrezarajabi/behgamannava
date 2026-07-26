@@ -53,17 +53,18 @@ describe("product actions — authorization", () => {
       expect(createProductMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await createProductAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(createProductMock).not.toHaveBeenCalled();
     });
   });
 
@@ -81,17 +82,18 @@ describe("product actions — authorization", () => {
       expect(deleteProductMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await deleteProductAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(deleteProductMock).not.toHaveBeenCalled();
     });
   });
 
@@ -112,17 +114,18 @@ describe("product actions — authorization", () => {
       expect(updateProductMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await updateProductAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(updateProductMock).not.toHaveBeenCalled();
     });
   });
 });

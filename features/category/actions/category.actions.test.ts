@@ -53,7 +53,7 @@ describe("category actions — authorization", () => {
       expect(createCategoryMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
@@ -62,10 +62,11 @@ describe("category actions — authorization", () => {
       // UNAUTHORIZED), that proves the request passed the auth gate.
       const result = await createCategoryAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(createCategoryMock).not.toHaveBeenCalled();
     });
   });
 
@@ -83,17 +84,18 @@ describe("category actions — authorization", () => {
       expect(deleteCategoryMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await deleteCategoryAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(deleteCategoryMock).not.toHaveBeenCalled();
     });
   });
 
@@ -114,17 +116,18 @@ describe("category actions — authorization", () => {
       expect(updateCategoryMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await updateCategoryAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(updateCategoryMock).not.toHaveBeenCalled();
     });
   });
 });

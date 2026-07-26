@@ -73,7 +73,10 @@ describe("contact actions", () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.code).toBe("RATE_LIMITED");
+        expect(result.message).toContain("5 دقیقه");
       }
+      expect(getClientIpMock).toHaveBeenCalledOnce();
+      expect(rateLimitMock).toHaveBeenCalledWith("127.0.0.1");
       expect(createContactMessageMock).not.toHaveBeenCalled();
     });
 
@@ -84,10 +87,13 @@ describe("contact actions", () => {
       // proves the request passed the rate-limit gate.
       const result = await submitContactMessageAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("RATE_LIMITED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(getClientIpMock).toHaveBeenCalledOnce();
+      expect(rateLimitMock).toHaveBeenCalledWith("127.0.0.1");
+      expect(createContactMessageMock).not.toHaveBeenCalled();
     });
 
     it("does not call auth() at all — submission must stay public", async () => {
@@ -113,17 +119,18 @@ describe("contact actions", () => {
       expect(deleteContactMessageMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await deleteContactMessageAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(deleteContactMessageMock).not.toHaveBeenCalled();
     });
   });
 
@@ -144,17 +151,18 @@ describe("contact actions", () => {
       expect(updateContactMessageStatusMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await updateContactMessageStatusAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(updateContactMessageStatusMock).not.toHaveBeenCalled();
     });
   });
 });

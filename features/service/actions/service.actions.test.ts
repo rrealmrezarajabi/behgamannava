@@ -53,17 +53,18 @@ describe("service actions — authorization", () => {
       expect(createServiceMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await createServiceAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(createServiceMock).not.toHaveBeenCalled();
     });
   });
 
@@ -81,17 +82,18 @@ describe("service actions — authorization", () => {
       expect(deleteServiceMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await deleteServiceAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(deleteServiceMock).not.toHaveBeenCalled();
     });
   });
 
@@ -112,17 +114,18 @@ describe("service actions — authorization", () => {
       expect(updateServiceMock).not.toHaveBeenCalled();
     });
 
-    it("lets an authenticated session reach validation/use-case execution", async () => {
+    it("lets an authenticated session reach validation", async () => {
       authMock.mockResolvedValue({
         user: { id: "u1", name: "admin" },
       } as unknown as Session);
 
       const result = await updateServiceAction({});
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.code).not.toBe("UNAUTHORIZED");
-      }
+      expect(result).toMatchObject({
+        success: false,
+        code: "VALIDATION_ERROR",
+      });
+      expect(updateServiceMock).not.toHaveBeenCalled();
     });
   });
 });

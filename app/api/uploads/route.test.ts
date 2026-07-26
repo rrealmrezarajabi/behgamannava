@@ -76,6 +76,24 @@ describe("POST /api/uploads", () => {
     expect(saveFileMock).not.toHaveBeenCalled();
   });
 
+  it("returns 400 VALIDATION_ERROR when the file field is not a File", async () => {
+    authMock.mockResolvedValue(AUTHENTICATED_SESSION);
+
+    const formData = new FormData();
+    formData.append("file", "not-a-file");
+
+    const response = await POST(makeRequest(formData));
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body).toEqual({
+      success: false,
+      code: "VALIDATION_ERROR",
+      message: "فایلی ارسال نشده است",
+    });
+    expect(saveFileMock).not.toHaveBeenCalled();
+  });
+
   it("returns 400 VALIDATION_ERROR for a disallowed MIME type", async () => {
     authMock.mockResolvedValue(AUTHENTICATED_SESSION);
 
@@ -104,6 +122,10 @@ describe("POST /api/uploads", () => {
 
     expect(response.status).toBe(200);
     expect(body.success).toBe(true);
+    expect(saveFileMock).toHaveBeenCalledWith(
+      expect.objectContaining({ length: exactlyFiveMb }),
+      "image/png",
+    );
   });
 
   it("rejects a file one byte over the 5 MB boundary", async () => {
@@ -142,7 +164,8 @@ describe("POST /api/uploads", () => {
 
   it("returns 500 STORAGE_ERROR and reports the error when saving fails", async () => {
     authMock.mockResolvedValue(AUTHENTICATED_SESSION);
-    saveFileMock.mockRejectedValue(new Error("disk full"));
+    const storageError = new Error("disk full");
+    saveFileMock.mockRejectedValue(storageError);
 
     const formData = new FormData();
     formData.append("file", makeFile(1024));
@@ -156,6 +179,7 @@ describe("POST /api/uploads", () => {
       code: "STORAGE_ERROR",
       message: "ذخیره‌سازی فایل ناموفق بود",
     });
-    expect(reportUnexpectedErrorMock).toHaveBeenCalledTimes(1);
+    expect(reportUnexpectedErrorMock).toHaveBeenCalledOnce();
+    expect(reportUnexpectedErrorMock).toHaveBeenCalledWith(storageError);
   });
 });
