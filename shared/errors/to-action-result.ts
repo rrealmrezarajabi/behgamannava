@@ -1,10 +1,20 @@
 import { AuthError } from "next-auth";
 
 import type { ActionResult } from "@/shared/types/action-result";
-import { AppError, InvalidCredentialsError } from "@/shared/errors";
+import { AppError, InvalidCredentialsError, StorageError } from "@/shared/errors";
 import { reportUnexpectedError } from "@/shared/errors/report-error";
 
 export function toActionErrorResult(error: unknown): ActionResult<never> {
+  if (error instanceof StorageError) {
+    reportUnexpectedError(error);
+
+    return {
+      success: false,
+      code: error.code,
+      message: error.message,
+    };
+  }
+
   if (error instanceof AppError) {
     return {
       success: false,
@@ -23,6 +33,8 @@ export function toActionErrorResult(error: unknown): ActionResult<never> {
         message: authError.message,
       };
     }
+
+    reportUnexpectedError(error);
 
     return {
       success: false,
