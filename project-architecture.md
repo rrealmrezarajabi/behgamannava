@@ -40,6 +40,8 @@ app/
     login/
       page.tsx
   (public)/
+    contact/
+      page.tsx
     products/
       page.tsx
     services/
@@ -64,6 +66,7 @@ app/
     uploads/
       route.ts
   favicon.ico
+  global-error.tsx
   globals.css
   layout.tsx
 components/
@@ -137,6 +140,27 @@ features/
       category.types.ts
       index.ts
     index.ts
+  contact/
+    actions/
+      contact.action.ts
+    components/
+      contact-message-form.tsx
+      contact-message-status-badge.tsx
+      contact-message-table.tsx
+      contact-page-content.tsx
+      delete-contact-message-button.tsx
+      view-contact-message-dialog.tsx
+    schemas/
+      contact.schema.ts
+    server/
+      queries/
+        get-contact-messages-admin.ts
+      use-cases/
+        create-contact-message.ts
+        delete-contact-message.ts
+        update-contact-message-status.ts
+    index.ts
+    types.ts
   product/
     actions/
       product.actions.ts
@@ -209,6 +233,10 @@ prisma/
       migration.sql
     20260723071751_add_service_model/
       migration.sql
+    20260725095104_add_contact_message/
+      migration.sql
+    20260725100132_change_contact_message/
+      migration.sql
     migration_lock.toml
   schema.prisma
   seed.ts
@@ -237,6 +265,10 @@ shared/
     index.ts
     report-error.ts
     to-action-result.ts
+  rate-limit/
+    get-client-ip.ts
+    limiter.ts
+    redis.ts
   storage/
     local-storage.ts
   types/
@@ -246,11 +278,15 @@ shared/
 components.json
 docker-compose.yml
 eslint.config.mjs
+instrumentation-client.ts
+instrumentation.ts
 next.config.ts
 package.json
 postcss.config.mjs
 prisma.config.ts
 proxy.ts
 README.md
+sentry.edge.config.ts
+sentry.server.config.ts
 tsconfig.json
 ```
