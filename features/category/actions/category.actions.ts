@@ -74,6 +74,16 @@ export async function createCategoryAction(
 export async function deleteCategoryAction(
   input: unknown,
 ): Promise<DeleteCategoryActionResult> {
+
+  const session = await auth();
+
+  if (!session?.user) {
+    return {
+      success: false,
+      code: "UNAUTHORIZED",
+      message: "اجازه دسترسی ندارید",
+    };
+  }
   try {
     const parsed = deleteCategorySchema.safeParse(input);
 
@@ -102,6 +112,16 @@ export async function deleteCategoryAction(
 export async function updateCategoryAction(
   input: unknown,
 ): Promise<UpdateCategoryActionResult> {
+
+  const session = await auth();
+
+  if (!session?.user) {
+    return {
+      success: false,
+      code: "UNAUTHORIZED",
+      message: "اجازه دسترسی ندارید",
+    };
+  }
   try {
     const parsed = updateCategorySchema.safeParse(input);
 
