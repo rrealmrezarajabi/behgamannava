@@ -3,6 +3,7 @@ import "server-only";
 import { generateSlug } from "@/lib/slug-generator";
 import prisma from "@/shared/db/prisma";
 import { NotFoundError, ProductSlugAlreadyExistsError } from "@/shared/errors";
+import { reportUnexpectedError } from "@/shared/errors/report-error";
 import { deleteFile } from "@/shared/storage/local-storage";
 import type { UpdateProductInput } from "@/features/product/types";
 import { revalidateTag } from "next/cache";
@@ -42,7 +43,11 @@ export async function updateProduct(input: UpdateProductInput) {
   });
 
   if (currentProduct.imageKey !== input.imageKey) {
-    await deleteFile(currentProduct.imageKey);
+    try {
+      await deleteFile(currentProduct.imageKey);
+    } catch (error) {
+      reportUnexpectedError(error);
+    }
   }
 
   revalidateTag("products", "max");

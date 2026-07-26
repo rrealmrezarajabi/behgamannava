@@ -4,6 +4,7 @@ import { generateSlug } from "@/lib/slug-generator";
 import { revalidateTag } from "next/cache";
 import prisma from "@/shared/db/prisma";
 import { NotFoundError, ServiceSlugAlreadyExistsError } from "@/shared/errors";
+import { reportUnexpectedError } from "@/shared/errors/report-error";
 import { deleteFile } from "@/shared/storage/local-storage";
 import type { UpdateServiceInput } from "@/features/service/types";
 
@@ -40,7 +41,11 @@ export async function updateService(input: UpdateServiceInput) {
   });
 
   if (currentService.imageKey !== input.imageKey) {
-    await deleteFile(currentService.imageKey);
+    try {
+      await deleteFile(currentService.imageKey);
+    } catch (error) {
+      reportUnexpectedError(error);
+    }
   }
 
   revalidateTag("services", "max");

@@ -2,14 +2,35 @@ import F2F from "f2f";
 
 const transliterator = new F2F();
 
-export function generateSlug(name: string): string {
-  const transliterated = transliterator.simplef2f(name);
+const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
-  return transliterated
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+function normalizeDigits(value: string): string {
+  return value.replace(/[۰-۹٠-٩]/g, (digit) => {
+    const persianIndex = PERSIAN_DIGITS.indexOf(digit);
+
+    if (persianIndex >= 0) {
+      return String(persianIndex);
+    }
+
+    return String(ARABIC_DIGITS.indexOf(digit));
+  });
+}
+
+export function generateSlug(name: string): string {
+  const normalized = normalizeDigits(name)
+    .normalize("NFKC")
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک");
+
+  const tokens = normalized.match(/[a-zA-Z0-9]+|[\u0600-\u06FF]+/g) ?? [];
+
+  return tokens
+    .map((token) =>
+      /[\u0600-\u06FF]/.test(token)
+        ? transliterator.simplef2f(token)
+        : token.toLowerCase(),
+    )
+    .filter(Boolean)
+    .join("-");
 }
