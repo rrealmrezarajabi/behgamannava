@@ -80,12 +80,21 @@ export function ContactMessageForm() {
             placeholder="نام شما"
             autoComplete="name"
             aria-invalid={Boolean(errors.name)}
+            aria-describedby={
+              errors.name ? "contact-name-error" : undefined
+            }
             disabled={isSubmitting}
             className="border-(--public-border) bg-(--public-bg-alt) text-(--public-text-primary) placeholder:text-(--public-text-muted) focus-visible:border-(--brand-highlight) focus-visible:ring-(--brand-focus-ring)"
             {...register("name")}
           />
           {errors.name?.message && (
-            <p className="text-sm text-red-400">{errors.name.message}</p>
+            <p
+              id="contact-name-error"
+              role="alert"
+              className="text-sm text-red-400"
+            >
+              {errors.name.message}
+            </p>
           )}
         </div>
 
@@ -103,12 +112,21 @@ export function ContactMessageForm() {
             placeholder="09183145045"
             autoComplete="tel"
             aria-invalid={Boolean(errors.phone)}
+            aria-describedby={
+              errors.phone ? "contact-phone-error" : undefined
+            }
             disabled={isSubmitting}
             className="border-(--public-border) bg-(--public-bg-alt) text-left text-(--public-text-primary) placeholder:text-(--public-text-muted) focus-visible:border-(--brand-highlight) focus-visible:ring-(--brand-focus-ring)"
             {...register("phone")}
           />
           {errors.phone?.message && (
-            <p className="text-sm text-red-400">{errors.phone.message}</p>
+            <p
+              id="contact-phone-error"
+              role="alert"
+              className="text-sm text-red-400"
+            >
+              {errors.phone.message}
+            </p>
           )}
         </div>
       </div>
@@ -124,12 +142,21 @@ export function ContactMessageForm() {
           id="contact-message"
           placeholder="موضوع درخواست یا توضیح کوتاه مشکل را بنویسید"
           aria-invalid={Boolean(errors.message)}
+          aria-describedby={
+            errors.message ? "contact-message-error" : undefined
+          }
           disabled={isSubmitting}
           className="min-h-36 resize-none border-(--public-border) bg-(--public-bg-alt) text-(--public-text-primary) placeholder:text-(--public-text-muted) focus-visible:border-(--brand-highlight) focus-visible:ring-(--brand-focus-ring)"
           {...register("message")}
         />
         {errors.message?.message && (
-          <p className="text-sm text-red-400">{errors.message.message}</p>
+          <p
+            id="contact-message-error"
+            role="alert"
+            className="text-sm text-red-400"
+          >
+            {errors.message.message}
+          </p>
         )}
       </div>
 

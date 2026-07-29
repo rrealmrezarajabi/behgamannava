@@ -113,36 +113,78 @@ export function UpdateProductForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
+          <label
+            htmlFor={`update-product-title-${product.id}`}
+            className="text-sm font-medium text-foreground"
+          >
+            عنوان محصول
+          </label>
           <Input
+            id={`update-product-title-${product.id}`}
             placeholder="عنوان محصول"
             autoComplete="off"
             aria-invalid={Boolean(errors.title)}
+            aria-describedby={
+              errors.title
+                ? `update-product-title-error-${product.id}`
+                : undefined
+            }
             {...register("title")}
             disabled={isSubmitting}
           />
 
           {errors.title?.message && (
-            <p className="text-sm text-red-500">{errors.title.message}</p>
+            <p
+              id={`update-product-title-error-${product.id}`}
+              role="alert"
+              className="text-sm text-red-500"
+            >
+              {errors.title.message}
+            </p>
           )}
         </div>
 
         <div className="space-y-1">
+          <label
+            htmlFor={`update-product-price-${product.id}`}
+            className="text-sm font-medium text-foreground"
+          >
+            قیمت به تومان
+          </label>
           <Input
+            id={`update-product-price-${product.id}`}
             type="number"
             min={1}
             placeholder="قیمت به تومان"
             aria-invalid={Boolean(errors.price)}
+            aria-describedby={
+              errors.price
+                ? `update-product-price-error-${product.id}`
+                : undefined
+            }
             {...register("price", { valueAsNumber: true })}
             disabled={isSubmitting}
           />
 
           {errors.price?.message && (
-            <p className="text-sm text-red-500">{errors.price.message}</p>
+            <p
+              id={`update-product-price-error-${product.id}`}
+              role="alert"
+              className="text-sm text-red-500"
+            >
+              {errors.price.message}
+            </p>
           )}
         </div>
       </div>
 
       <div className="space-y-1">
+        <label
+          id={`update-product-category-label-${product.id}`}
+          className="text-sm font-medium text-foreground"
+        >
+          دسته‌بندی
+        </label>
         <Controller
           control={control}
           name="categoryId"
@@ -154,6 +196,12 @@ export function UpdateProductForm({
               <SelectTrigger
                 className="w-full"
                 aria-invalid={Boolean(errors.categoryId)}
+                aria-labelledby={`update-product-category-label-${product.id}`}
+                aria-describedby={
+                  errors.categoryId
+                    ? `update-product-category-error-${product.id}`
+                    : undefined
+                }
                 disabled={isSubmitting || categories.length === 0}
               >
                 <SelectValue placeholder="انتخاب دسته‌بندی">
@@ -175,20 +223,44 @@ export function UpdateProductForm({
         />
 
         {errors.categoryId?.message && (
-          <p className="text-sm text-red-500">{errors.categoryId.message}</p>
+          <p
+            id={`update-product-category-error-${product.id}`}
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.categoryId.message}
+          </p>
         )}
       </div>
 
       <div className="space-y-1">
+        <label
+          htmlFor={`update-product-description-${product.id}`}
+          className="text-sm font-medium text-foreground"
+        >
+          توضیحات محصول
+        </label>
         <Textarea
+          id={`update-product-description-${product.id}`}
           placeholder="توضیحات محصول"
           aria-invalid={Boolean(errors.description)}
+          aria-describedby={
+            errors.description
+              ? `update-product-description-error-${product.id}`
+              : undefined
+          }
           {...register("description")}
           disabled={isSubmitting}
         />
 
         {errors.description?.message && (
-          <p className="text-sm text-red-500">{errors.description.message}</p>
+          <p
+            id={`update-product-description-error-${product.id}`}
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.description.message}
+          </p>
         )}
       </div>
 

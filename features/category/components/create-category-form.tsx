@@ -65,16 +65,32 @@ export function CreateCategoryForm({ onCreated }: CreateCategoryFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="space-y-1">
+        <label
+          htmlFor="create-category-name"
+          className="text-sm font-medium text-foreground"
+        >
+          نام دسته‌بندی
+        </label>
         <Input
+          id="create-category-name"
           placeholder="نام دسته‌بندی"
           autoComplete="off"
           aria-invalid={Boolean(errors.name)}
+          aria-describedby={
+            errors.name ? "create-category-name-error" : undefined
+          }
           {...register("name")}
           disabled={isSubmitting}
         />
 
         {errors.name?.message && (
-          <p className="text-sm text-red-500">{errors.name.message}</p>
+          <p
+            id="create-category-name-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.name.message}
+          </p>
         )}
       </div>
 

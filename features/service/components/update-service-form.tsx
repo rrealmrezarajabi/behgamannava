@@ -92,29 +92,65 @@ export function UpdateServiceForm({
       <input type="hidden" {...register("id")} />
 
       <div className="space-y-1">
+        <label
+          htmlFor={`update-service-title-${service.id}`}
+          className="text-sm font-medium text-foreground"
+        >
+          عنوان خدمت
+        </label>
         <Input
+          id={`update-service-title-${service.id}`}
           placeholder="عنوان خدمت"
           autoComplete="off"
           aria-invalid={Boolean(errors.title)}
+          aria-describedby={
+            errors.title
+              ? `update-service-title-error-${service.id}`
+              : undefined
+          }
           {...register("title")}
           disabled={isSubmitting}
         />
 
         {errors.title?.message && (
-          <p className="text-sm text-red-500">{errors.title.message}</p>
+          <p
+            id={`update-service-title-error-${service.id}`}
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.title.message}
+          </p>
         )}
       </div>
 
       <div className="space-y-1">
+        <label
+          htmlFor={`update-service-description-${service.id}`}
+          className="text-sm font-medium text-foreground"
+        >
+          توضیحات خدمت
+        </label>
         <Textarea
+          id={`update-service-description-${service.id}`}
           placeholder="توضیحات خدمت"
           aria-invalid={Boolean(errors.description)}
+          aria-describedby={
+            errors.description
+              ? `update-service-description-error-${service.id}`
+              : undefined
+          }
           {...register("description")}
           disabled={isSubmitting}
         />
 
         {errors.description?.message && (
-          <p className="text-sm text-red-500">{errors.description.message}</p>
+          <p
+            id={`update-service-description-error-${service.id}`}
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.description.message}
+          </p>
         )}
       </div>
 

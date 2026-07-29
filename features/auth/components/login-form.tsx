@@ -77,27 +77,56 @@ export function LoginForm() {
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div className="space-y-1">
+            <label
+              htmlFor="login-username"
+              className="text-sm font-medium text-foreground"
+            >
+              نام کاربری
+            </label>
             <Input
+              id="login-username"
               placeholder="نام کاربری"
               autoComplete="username"
               aria-invalid={Boolean(errors.username)}
+              aria-describedby={
+                errors.username ? "login-username-error" : undefined
+              }
               {...register("username")}
               disabled={isSubmitting}
             />
 
             {errors.username?.message && (
-              <p className="text-sm text-red-500">{errors.username.message}</p>
+              <p
+                id="login-username-error"
+                role="alert"
+                className="text-sm text-red-500"
+              >
+                {errors.username.message}
+              </p>
             )}
           </div>
 
           <div className="space-y-1">
+            <label
+              htmlFor="login-password"
+              className="text-sm font-medium text-foreground"
+            >
+              رمز عبور
+            </label>
             <div className="relative">
-              <LockKeyhole className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <LockKeyhole
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+              />
               <Input
+                id="login-password"
                 type="password"
                 placeholder="رمز عبور"
                 autoComplete="current-password"
                 aria-invalid={Boolean(errors.password)}
+                aria-describedby={
+                  errors.password ? "login-password-error" : undefined
+                }
                 className="pr-10"
                 {...register("password")}
                 disabled={isSubmitting}
@@ -105,7 +134,13 @@ export function LoginForm() {
             </div>
 
             {errors.password?.message && (
-              <p className="text-sm text-red-500">{errors.password.message}</p>
+              <p
+                id="login-password-error"
+                role="alert"
+                className="text-sm text-red-500"
+              >
+                {errors.password.message}
+              </p>
             )}
           </div>
 

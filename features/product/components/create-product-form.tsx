@@ -92,36 +92,74 @@ export function CreateProductForm({
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
+          <label
+            htmlFor="create-product-title"
+            className="text-sm font-medium text-foreground"
+          >
+            عنوان محصول
+          </label>
           <Input
+            id="create-product-title"
             placeholder="عنوان محصول"
             autoComplete="off"
             aria-invalid={Boolean(errors.title)}
+            aria-describedby={
+              errors.title ? "create-product-title-error" : undefined
+            }
             {...register("title")}
             disabled={isSubmitting}
           />
 
           {errors.title?.message && (
-            <p className="text-sm text-red-500">{errors.title.message}</p>
+            <p
+              id="create-product-title-error"
+              role="alert"
+              className="text-sm text-red-500"
+            >
+              {errors.title.message}
+            </p>
           )}
         </div>
 
         <div className="space-y-1">
+          <label
+            htmlFor="create-product-price"
+            className="text-sm font-medium text-foreground"
+          >
+            قیمت به تومان
+          </label>
           <Input
+            id="create-product-price"
             type="number"
             min={1}
             placeholder="قیمت به تومان"
             aria-invalid={Boolean(errors.price)}
+            aria-describedby={
+              errors.price ? "create-product-price-error" : undefined
+            }
             {...register("price", { valueAsNumber: true })}
             disabled={isSubmitting}
           />
 
           {errors.price?.message && (
-            <p className="text-sm text-red-500">{errors.price.message}</p>
+            <p
+              id="create-product-price-error"
+              role="alert"
+              className="text-sm text-red-500"
+            >
+              {errors.price.message}
+            </p>
           )}
         </div>
       </div>
 
       <div className="space-y-1">
+        <label
+          id="create-product-category-label"
+          className="text-sm font-medium text-foreground"
+        >
+          دسته‌بندی
+        </label>
         <Controller
           control={control}
           name="categoryId"
@@ -133,6 +171,12 @@ export function CreateProductForm({
               <SelectTrigger
                 className="w-full"
                 aria-invalid={Boolean(errors.categoryId)}
+                aria-labelledby="create-product-category-label"
+                aria-describedby={
+                  errors.categoryId
+                    ? "create-product-category-error"
+                    : undefined
+                }
                 disabled={isSubmitting || categories.length === 0}
               >
                 <SelectValue placeholder="انتخاب دسته‌بندی">
@@ -154,20 +198,44 @@ export function CreateProductForm({
         />
 
         {errors.categoryId?.message && (
-          <p className="text-sm text-red-500">{errors.categoryId.message}</p>
+          <p
+            id="create-product-category-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.categoryId.message}
+          </p>
         )}
       </div>
 
       <div className="space-y-1">
+        <label
+          htmlFor="create-product-description"
+          className="text-sm font-medium text-foreground"
+        >
+          توضیحات محصول
+        </label>
         <Textarea
+          id="create-product-description"
           placeholder="توضیحات محصول"
           aria-invalid={Boolean(errors.description)}
+          aria-describedby={
+            errors.description
+              ? "create-product-description-error"
+              : undefined
+          }
           {...register("description")}
           disabled={isSubmitting}
         />
 
         {errors.description?.message && (
-          <p className="text-sm text-red-500">{errors.description.message}</p>
+          <p
+            id="create-product-description-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.description.message}
+          </p>
         )}
       </div>
 
