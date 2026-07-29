@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
 import Image from "next/image";
 import { ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
@@ -32,8 +38,12 @@ export function ImageUpload({
   imageLabel,
   onChange,
 }: ImageUploadProps) {
+  const inputId = useId();
+  const helpId = `${inputId}-help`;
+  const errorId = `${inputId}-error`;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const describedBy = error ? `${helpId} ${errorId}` : helpId;
 
   useEffect(() => {
     const previewUrl = value?.previewUrl;
@@ -109,15 +119,22 @@ export function ImageUpload({
   return (
     <div className="space-y-2">
       <input
+        id={inputId}
         ref={inputRef}
         type="file"
         accept="image/png,image/jpeg,image/webp"
         className="sr-only"
+        aria-label={`انتخاب تصویر ${imageLabel}`}
+        aria-describedby={describedBy}
+        aria-invalid={Boolean(error)}
         disabled={disabled || isUploading}
         onChange={handleFileChange}
       />
 
-      <div className="overflow-hidden rounded-lg border border-dashed bg-muted/20">
+      <div
+        className="overflow-hidden rounded-lg border border-dashed bg-muted/20"
+        aria-busy={isUploading}
+      >
         {value?.previewUrl ? (
           <div className="relative aspect-video bg-muted">
             <Image
@@ -133,23 +150,29 @@ export function ImageUpload({
               variant="destructive"
               size="icon-sm"
               className="absolute top-2 inset-e-2"
+              aria-label={`حذف تصویر ${imageLabel}`}
               disabled={disabled || isUploading}
               onClick={handleRemove}
             >
-              <X />
+              <X aria-hidden="true" />
             </Button>
           </div>
         ) : (
           <button
             type="button"
             className="flex aspect-video w-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground transition-colors hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-50"
+            aria-controls={inputId}
+            aria-live="polite"
             disabled={disabled || isUploading}
             onClick={() => inputRef.current?.click()}
           >
             {isUploading ? (
-              <Loader2 className="size-6 animate-spin" />
+              <Loader2
+                aria-hidden="true"
+                className="size-6 animate-spin"
+              />
             ) : (
-              <ImageIcon className="size-6" />
+              <ImageIcon aria-hidden="true" className="size-6" />
             )}
             {isUploading ? "در حال آپلود..." : `انتخاب تصویر ${imageLabel}`}
           </button>
@@ -157,20 +180,27 @@ export function ImageUpload({
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">PNG، JPG یا WEBP تا ۵MB</p>
+        <p id={helpId} className="text-xs text-muted-foreground">
+          PNG، JPG یا WEBP تا ۵MB
+        </p>
         <Button
           type="button"
           variant="outline"
           size="sm"
+          aria-controls={inputId}
           disabled={disabled || isUploading}
           onClick={() => inputRef.current?.click()}
         >
-          <Upload data-icon="inline-start" />
+          <Upload aria-hidden="true" data-icon="inline-start" />
           آپلود
         </Button>
       </div>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && (
+        <p id={errorId} role="alert" className="text-sm text-red-500">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
