@@ -79,29 +79,63 @@ export function CreateServiceForm({ onCreated }: CreateServiceFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="space-y-1">
+        <label
+          htmlFor="create-service-title"
+          className="text-sm font-medium text-foreground"
+        >
+          عنوان خدمت
+        </label>
         <Input
+          id="create-service-title"
           placeholder="عنوان خدمت"
           autoComplete="off"
           aria-invalid={Boolean(errors.title)}
+          aria-describedby={
+            errors.title ? "create-service-title-error" : undefined
+          }
           {...register("title")}
           disabled={isSubmitting}
         />
 
         {errors.title?.message && (
-          <p className="text-sm text-red-500">{errors.title.message}</p>
+          <p
+            id="create-service-title-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.title.message}
+          </p>
         )}
       </div>
 
       <div className="space-y-1">
+        <label
+          htmlFor="create-service-description"
+          className="text-sm font-medium text-foreground"
+        >
+          توضیحات خدمت
+        </label>
         <Textarea
+          id="create-service-description"
           placeholder="توضیحات خدمت"
           aria-invalid={Boolean(errors.description)}
+          aria-describedby={
+            errors.description
+              ? "create-service-description-error"
+              : undefined
+          }
           {...register("description")}
           disabled={isSubmitting}
         />
 
         {errors.description?.message && (
-          <p className="text-sm text-red-500">{errors.description.message}</p>
+          <p
+            id="create-service-description-error"
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.description.message}
+          </p>
         )}
       </div>
 

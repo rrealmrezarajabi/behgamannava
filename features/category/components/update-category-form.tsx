@@ -77,16 +77,34 @@ export function UpdateCategoryForm({
       <input type="hidden" {...register("id")} />
 
       <div className="space-y-1">
+        <label
+          htmlFor={`update-category-name-${category.id}`}
+          className="text-sm font-medium text-foreground"
+        >
+          نام دسته‌بندی
+        </label>
         <Input
+          id={`update-category-name-${category.id}`}
           placeholder="نام دسته‌بندی"
           autoComplete="off"
           aria-invalid={Boolean(errors.name)}
+          aria-describedby={
+            errors.name
+              ? `update-category-name-error-${category.id}`
+              : undefined
+          }
           {...register("name")}
           disabled={isSubmitting}
         />
 
         {errors.name?.message && (
-          <p className="text-sm text-red-500">{errors.name.message}</p>
+          <p
+            id={`update-category-name-error-${category.id}`}
+            role="alert"
+            className="text-sm text-red-500"
+          >
+            {errors.name.message}
+          </p>
         )}
       </div>
 

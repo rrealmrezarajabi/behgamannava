@@ -1,20 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 export function HeroProfileCard() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.div
       className="absolute bottom-8 left-4 z-20 hidden max-w-xs md:left-8 md:block"
-      initial={{ opacity: 0, x: -50 }}
+      initial={reduceMotion ? false : { opacity: 0, x: -50 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.8, delay: 0.8 }}
+      transition={
+        reduceMotion ? { duration: 0 } : { duration: 0.8, delay: 0.8 }
+      }
     >
       <motion.div
-        className="group cursor-pointer rounded-2xl border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-md transition-all duration-500 hover:border-blue-400/40 hover:bg-white/15 hover:shadow-blue-500/20"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.98 }}
+        className="group rounded-2xl border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-md transition-all duration-500 hover:border-blue-400/40 hover:bg-white/15 hover:shadow-blue-500/20"
+        whileHover={reduceMotion ? undefined : { scale: 1.05 }}
       >
         <div className="flex items-center gap-4">
           <div className="relative shrink-0">
