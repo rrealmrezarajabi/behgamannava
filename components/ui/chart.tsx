@@ -114,7 +114,7 @@ function ChartTooltipContent({
             >
               <span className="flex items-center gap-2">
                 <span
-                  className="size-2 rounded-[2px]"
+                  className="size-2 rounded-xs"
                   style={{ backgroundColor: item.color ?? itemConfig?.color }}
                 />
                 {itemConfig?.label ?? item.name}

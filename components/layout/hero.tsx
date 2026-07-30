@@ -1,11 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
-  CheckCircle2,
   Network,
   ShieldCheck,
   Wrench,
@@ -30,6 +30,78 @@ const trustPoints = [
   "پشتیبانی قابل اتکا",
   "راهکار متناسب با کسب‌وکار",
 ];
+
+const brandName = "بهگامان نواگستر صبا";
+
+function TypewriterBrand({ reduceMotion }: { reduceMotion: boolean }) {
+  const [text, setText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      return;
+    }
+
+    let delay = isDeleting ? 48 : 90;
+
+    if (!isDeleting && text === brandName) {
+      delay = 3800;
+    } else if (isDeleting && text === "") {
+      delay = 1200;
+    }
+
+    const timeout = window.setTimeout(() => {
+      if (!isDeleting && text === brandName) {
+        setIsDeleting(true);
+        return;
+      }
+
+      if (isDeleting && text === "") {
+        setIsDeleting(false);
+        return;
+      }
+
+      setText((currentText) =>
+        isDeleting
+          ? currentText.slice(0, -1)
+          : brandName.slice(0, currentText.length + 1),
+      );
+    }, delay);
+
+    return () => window.clearTimeout(timeout);
+  }, [isDeleting, reduceMotion, text]);
+
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex min-h-[1.3em] items-center"
+    >
+      <motion.span
+        className="bg-[linear-gradient(90deg,#bfdbfe_0%,#60a5fa_42%,#eff6ff_65%,#93c5fd_100%)] bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(96,165,250,0.28)]"
+        style={{ backgroundSize: "220% 100%" }}
+        animate={
+          reduceMotion
+            ? undefined
+            : { backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }
+        }
+        transition={
+          reduceMotion
+            ? undefined
+            : { duration: 5, repeat: Infinity, ease: "linear" }
+        }
+      >
+        {reduceMotion ? brandName : text}
+      </motion.span>
+      {!reduceMotion ? (
+        <motion.span
+          className="mr-1 inline-block h-[0.95em] w-[3px] rounded-full bg-(--brand-highlight) shadow-[0_0_12px_rgba(96,165,250,0.7)]"
+          animate={{ opacity: [1, 1, 0, 0] }}
+          transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
+        />
+      ) : null}
+    </span>
+  );
+}
 
 export function Hero() {
   const reduceMotion = useReducedMotion();
@@ -64,19 +136,12 @@ export function Hero() {
           animate="visible"
           variants={landingHeroContainer}
         >
-          <motion.div
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-(--public-border-strong) bg-[rgba(16,28,47,0.72)] px-3 py-2 text-sm font-medium text-(--public-text-secondary) shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur"
-            variants={landingHeroItem}
-          >
-            <CheckCircle2 className="size-4 text-(--brand-highlight)" />
-            خدمات فنی مهندسی برای سازمان‌ها و کسب‌وکارها
-          </motion.div>
-
           <motion.h1
             className="max-w-3xl text-4xl font-bold leading-[1.3] text-(--public-text-primary) sm:text-5xl lg:text-[60px] lg:leading-19"
             variants={landingHeroItem}
           >
-            بهگامان نواگستر صبا
+            <span className="sr-only">{brandName}</span>
+            <TypewriterBrand reduceMotion={Boolean(reduceMotion)} />
           </motion.h1>
           <motion.p
             className="mt-5 max-w-2xl text-xl font-semibold leading-9 text-(--brand-highlight) sm:text-2xl"
