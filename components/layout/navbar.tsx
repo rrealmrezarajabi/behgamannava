@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { motion, useReducedMotion } from "framer-motion";
-import { LayoutDashboard, Menu, MessageCircle } from "lucide-react";
+import {
+  LayoutDashboard,
+  LoaderCircle,
+  Menu,
+  MessageCircle,
+} from "lucide-react";
 
 import {
   navbarContainer,
@@ -27,13 +33,15 @@ const navLinks = [
   { href: "/products", label: "محصولات" },
 ];
 
-type NavbarProps = {
-  showAdminLink?: boolean;
-};
-
-export function Navbar({ showAdminLink = false }: NavbarProps) {
+export function Navbar() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
+
+  const { data: session, status } = useSession();
+
+  const isSessionLoading = status === "loading";
+
+  const showAdminLink = status === "authenticated" && Boolean(session?.user);
 
   return (
     <motion.header
@@ -58,6 +66,7 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
               <span className="text-base font-bold leading-6 text-(--public-text-primary) transition-colors group-hover:text-(--brand-highlight) sm:text-lg">
                 بهگامان نواگستر صبا
               </span>
+
               <span className="text-xs font-medium text-(--public-text-muted)">
                 فنی مهندسی شبکه و تجهیزات اداری
               </span>
@@ -92,9 +101,13 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
                   <motion.span
                     layoutId="public-navbar-active"
                     className="absolute inset-0 -z-10 rounded-xl bg-[rgba(37,99,235,0.14)]"
-                    transition={{ duration: 0.18, ease: smoothEase }}
+                    transition={{
+                      duration: 0.18,
+                      ease: smoothEase,
+                    }}
                   />
                 ) : null}
+
                 <motion.span
                   className="inline-block transition-transform duration-100 ease-out group-hover/button:-translate-y-0.5"
                   variants={navbarItem}
@@ -120,11 +133,24 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
               render={<Link href="/contact" />}
             >
               <MessageCircle className="size-4" aria-hidden="true" />
+
               <span>درخواست مشاوره</span>
             </Button>
           </motion.div>
 
-          {showAdminLink && (
+          {isSessionLoading ? (
+            <div
+              className="flex h-9 w-9 items-center justify-center"
+              aria-label="در حال بررسی وضعیت ورود"
+            >
+              <LoaderCircle
+                className="size-4 animate-spin text-(--public-text-muted)"
+                aria-hidden="true"
+              />
+            </div>
+          ) : null}
+
+          {showAdminLink ? (
             <motion.div
               whileHover={reduceMotion ? undefined : { y: -2 }}
               variants={navbarItem}
@@ -136,10 +162,11 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
                 render={<Link href="/admin" />}
               >
                 <LayoutDashboard className="size-4" aria-hidden="true" />
+
                 <span>پنل مدیریت</span>
               </Button>
             </motion.div>
-          )}
+          ) : null}
         </motion.div>
 
         <motion.div className="md:hidden" variants={navbarItem}>
@@ -156,6 +183,7 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
             >
               <Menu className="size-5" />
             </SheetTrigger>
+
             <SheetContent
               side="right"
               closeButtonClassName="left-3 right-auto"
@@ -166,39 +194,58 @@ export function Navbar({ showAdminLink = false }: NavbarProps) {
                   بهگامان نواگستر صبا
                 </SheetTitle>
               </SheetHeader>
+
               <nav
                 className="flex flex-col gap-1 p-4"
                 aria-label="ناوبری موبایل"
               >
-                {navLinks.map((link) => (
-                  <SheetClose
-                    key={link.href}
-                    render={<Link href={link.href} />}
-                  >
-                    <motion.span
-                      className={cn(
-                        "block rounded-xl px-3 py-3 text-sm font-medium text-(--public-text-secondary) transition-colors hover:bg-(--public-surface-hover) hover:text-(--public-text-primary)",
-                        (link.href === "/"
-                          ? pathname === "/"
-                          : pathname.startsWith(link.href)) &&
-                          "bg-[rgba(37,99,235,0.14)] text-(--brand-highlight)",
-                      )}
-                      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                {navLinks.map((link) => {
+                  const isActive =
+                    link.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(link.href);
+
+                  return (
+                    <SheetClose
+                      key={link.href}
+                      render={<Link href={link.href} />}
                     >
-                      {link.label}
-                    </motion.span>
-                  </SheetClose>
-                ))}
+                      <motion.span
+                        className={cn(
+                          "block rounded-xl px-3 py-3 text-sm font-medium text-(--public-text-secondary) transition-colors hover:bg-(--public-surface-hover) hover:text-(--public-text-primary)",
+                          isActive &&
+                            "bg-[rgba(37,99,235,0.14)] text-(--brand-highlight)",
+                        )}
+                        whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                      >
+                        {link.label}
+                      </motion.span>
+                    </SheetClose>
+                  );
+                })}
               </nav>
+
               <div className="mt-auto grid gap-2 border-t border-(--public-border) p-4">
-                {showAdminLink && (
+                {isSessionLoading ? (
+                  <div className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm text-(--public-text-muted)">
+                    <LoaderCircle
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
+
+                    <span>در حال بررسی وضعیت ورود...</span>
+                  </div>
+                ) : null}
+
+                {showAdminLink ? (
                   <SheetClose render={<Link href="/admin" />}>
                     <span className="flex items-center justify-center gap-2 rounded-xl bg-(--brand-primary) px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-(--brand-primary-hover)">
                       <LayoutDashboard className="size-4" aria-hidden="true" />
                       پنل مدیریت
                     </span>
                   </SheetClose>
-                )}
+                ) : null}
+
                 <Button
                   className="rounded-xl bg-(--brand-primary) hover:bg-(--brand-primary-hover)"
                   render={<Link href="/contact" />}
