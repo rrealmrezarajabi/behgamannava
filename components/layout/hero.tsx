@@ -94,7 +94,7 @@ function TypewriterBrand({ reduceMotion }: { reduceMotion: boolean }) {
       </motion.span>
       {!reduceMotion ? (
         <motion.span
-          className="mr-1 inline-block h-[0.95em] w-[3px] rounded-full bg-(--brand-highlight) shadow-[0_0_12px_rgba(96,165,250,0.7)]"
+          className="mr-1 inline-block h-[0.95em] w-0.75 rounded-full bg-(--brand-highlight) shadow-[0_0_12px_rgba(96,165,250,0.7)]"
           animate={{ opacity: [1, 1, 0, 0] }}
           transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
         />

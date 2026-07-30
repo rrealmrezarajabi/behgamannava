@@ -65,7 +65,7 @@ export default async function AdminDashboard() {
   ] as const;
 
   return (
-    <div className="mx-auto max-w-375">
+    <div className="mx-auto max-w-375 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold">داشبورد</h1>
