@@ -43,7 +43,7 @@ export function Hero() {
         variants={landingHeroImage}
       >
         <Image
-          src="/images/Hero/hero-1.png"
+          src="/images/Hero/hero-1.webp"
           alt="تجهیزات شبکه در حال نصب و پیکربندی"
           fill
           className="object-cover object-center"

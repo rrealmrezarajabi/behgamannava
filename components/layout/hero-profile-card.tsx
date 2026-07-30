@@ -26,7 +26,7 @@ export function HeroProfileCard() {
             </div>
             <div className="relative size-16 overflow-hidden rounded-full border-2 border-white/30 shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:border-blue-400/60">
               <Image
-                src="/images/profile.jpg"
+                src="/images/profile.webp"
                 alt="علی رجبی"
                 fill
                 sizes="64px"
