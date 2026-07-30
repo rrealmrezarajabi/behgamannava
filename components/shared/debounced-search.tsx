@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useState, useTransition } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Search, X } from "lucide-react";
 
@@ -17,52 +23,59 @@ type DebouncedSearchProps = {
 };
 
 export function DebouncedSearch({
-  queryParam = "q",
-  ...props
-}: DebouncedSearchProps) {
-  const searchParams = useSearchParams();
-  const currentQuery = searchParams.get(queryParam) ?? "";
-
-  return (
-    <DebouncedSearchField
-      key={`${queryParam}:${currentQuery}`}
-      queryParam={queryParam}
-      initialQuery={currentQuery}
-      {...props}
-    />
-  );
-}
-
-type DebouncedSearchFieldProps = DebouncedSearchProps & {
-  initialQuery: string;
-};
-
-function DebouncedSearchField({
   label,
   placeholder,
   appearance = "admin",
   delay = 350,
   queryParam = "q",
   className,
-  initialQuery,
-}: DebouncedSearchFieldProps) {
+}: DebouncedSearchProps) {
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const debounceTimerRef = useRef<number | null>(null);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const serializedSearchParams = searchParams.toString();
   const currentQuery = searchParams.get(queryParam) ?? "";
-  const [value, setValue] = useState(initialQuery);
+  const [searchState, setSearchState] = useState({
+    sourceQuery: currentQuery,
+    value: currentQuery,
+    submittedQuery: null as string | null,
+  });
   const [isPending, startTransition] = useTransition();
 
+  if (searchState.sourceQuery !== currentQuery) {
+    setSearchState({
+      sourceQuery: currentQuery,
+      value:
+        searchState.submittedQuery === currentQuery
+          ? searchState.value
+          : currentQuery,
+      submittedQuery: null,
+    });
+  }
+
   useEffect(() => {
-    const normalizedValue = value.trim();
+    return () => {
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  function updateSearch(nextValue: string) {
+    const normalizedValue = nextValue.trim();
+
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+    }
 
     if (normalizedValue === currentQuery) {
       return;
     }
 
-    const timer = window.setTimeout(() => {
+    debounceTimerRef.current = window.setTimeout(() => {
       const params = new URLSearchParams(serializedSearchParams);
 
       if (normalizedValue) {
@@ -74,21 +87,15 @@ function DebouncedSearchField({
       const queryString = params.toString();
       const href = queryString ? `${pathname}?${queryString}` : pathname;
 
+      setSearchState((current) => ({
+        ...current,
+        submittedQuery: normalizedValue,
+      }));
       startTransition(() => {
         router.replace(href, { scroll: false });
       });
     }, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [
-    currentQuery,
-    delay,
-    pathname,
-    queryParam,
-    router,
-    serializedSearchParams,
-    value,
-  ]);
+  }
 
   const isPublic = appearance === "public";
 
@@ -115,40 +122,61 @@ function DebouncedSearchField({
 
       <Input
         id={inputId}
+        ref={inputRef}
         type="search"
-        value={value}
+        value={searchState.value}
         placeholder={placeholder}
         autoComplete="off"
         spellCheck={false}
         className={cn(
-          "pe-11 ps-10",
+          "peer appearance-none pe-11 ps-10 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-webkit-search-results-button]:hidden [&::-webkit-search-results-decoration]:hidden",
           isPublic &&
             "h-12 rounded-xl border-(--public-border-strong) bg-(--public-surface) text-(--public-text-primary) placeholder:text-(--public-text-muted) focus-visible:border-(--brand-highlight) focus-visible:ring-(--brand-focus-ring)",
         )}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => {
+          const nextValue = event.target.value;
+          setSearchState((current) => ({
+            ...current,
+            value: nextValue,
+          }));
+          updateSearch(nextValue);
+        }}
         onKeyDown={(event) => {
-          if (event.key === "Escape" && value) {
+          if (event.key === "Escape" && event.currentTarget.value) {
             event.preventDefault();
-            setValue("");
+            setSearchState((current) => ({
+              ...current,
+              value: "",
+            }));
+            updateSearch("");
           }
         }}
       />
 
-      {value ? (
-        <button
-          type="button"
-          className={cn(
-            "absolute inset-e-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-3",
-            isPublic
-              ? "text-(--public-text-muted) hover:bg-(--public-surface-hover) hover:text-(--public-text-primary) focus-visible:ring-(--brand-focus-ring)"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/25",
-          )}
-          aria-label="پاک کردن جست‌وجو"
-          onClick={() => setValue("")}
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className={cn(
+          "absolute inset-e-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg outline-none transition-[color,background-color,opacity] peer-placeholder-shown:pointer-events-none peer-placeholder-shown:opacity-0 focus-visible:ring-3",
+          isPublic
+            ? "text-(--public-text-muted) hover:bg-(--public-surface-hover) hover:text-(--public-text-primary) focus-visible:ring-(--brand-focus-ring)"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/25",
+        )}
+        aria-label="پاک کردن جست‌وجو"
+        onClick={() => {
+          if (!inputRef.current) {
+            return;
+          }
+
+          setSearchState((current) => ({
+            ...current,
+            value: "",
+          }));
+          inputRef.current.focus();
+          updateSearch("");
+        }}
+      >
+        <X className="size-4" aria-hidden="true" />
+      </button>
 
       <span className="sr-only" role="status" aria-live="polite">
         {isPending ? "در حال جست‌وجو" : ""}
