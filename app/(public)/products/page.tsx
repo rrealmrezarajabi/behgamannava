@@ -1,6 +1,5 @@
-import { Package } from "lucide-react";
-
 import { PublicPageHero } from "@/components/layout/public-page-hero";
+import { DebouncedSearch } from "@/components/shared/debounced-search";
 import { getCategories } from "@/features/category";
 import {
   ProductCategoryFilter,
@@ -11,22 +10,31 @@ import {
 type ProductsPageProps = {
   searchParams?: Promise<{
     category?: string | string[];
+    q?: string | string[];
   }>;
 };
 
-function getSelectedCategorySlug(category?: string | string[]) {
-  return Array.isArray(category) ? category[0] : category;
+function getSearchParamValue(value?: string | string[]) {
+  return (Array.isArray(value) ? value[0] : value)?.trim();
 }
+
+const numberFormatter = new Intl.NumberFormat("fa-IR");
 
 export default async function ProductsPage({
   searchParams,
 }: ProductsPageProps) {
   const params = await searchParams;
-  const selectedCategorySlug = getSelectedCategorySlug(params?.category);
+  const selectedCategorySlug = getSearchParamValue(params?.category);
+  const searchQuery = getSearchParamValue(params?.q);
   const [products, categories] = await Promise.all([
-    getProducts(selectedCategorySlug),
+    getProducts(selectedCategorySlug, searchQuery),
     getCategories(),
   ]);
+  const emptyTitle = searchQuery
+    ? "محصولی مطابق جست‌وجوی شما پیدا نشد"
+    : selectedCategorySlug
+      ? "در این دسته‌بندی محصولی ثبت نشده است"
+      : "هنوز محصولی ثبت نشده است";
 
   return (
     <>
@@ -37,30 +45,43 @@ export default async function ProductsPage({
         description="مجموعه‌ای از تجهیزات فناوری اطلاعات، شبکه و محصولات مرتبط با زیرساخت کسب‌وکار که از پنل مدیریت سایت به‌روزرسانی می‌شوند."
       />
 
-      {products.length > 0 ? (
-        <PublicProductGrid
-          products={products}
-          sidebar={
-            categories.length > 0 ? (
-              <ProductCategoryFilter
-                categories={categories}
-                selectedCategorySlug={selectedCategorySlug}
-              />
-            ) : null
-          }
-        />
-      ) : (
-        <section className="bg-(--public-bg-alt) py-16 sm:py-24">
-          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-2xl border border-dashed border-(--public-border-strong) bg-(--public-surface) p-8 text-center shadow-[0_1px_2px_rgba(0,0,0,0.28)] sm:p-12">
-              <Package className="mx-auto size-10 text-(--brand-highlight)" />
-              <h2 className="mt-5 text-2xl font-bold text-(--public-text-primary)">
-                هنوز محصولی ثبت نشده است
-              </h2>
-            </div>
+      <PublicProductGrid
+        products={products}
+        toolbar={
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <DebouncedSearch
+              appearance="public"
+              label="جست‌وجوی محصولات"
+              placeholder="جست‌وجو در عنوان محصولات..."
+              className="max-w-2xl"
+            />
+            <p
+              className="shrink-0 text-sm font-medium text-(--public-text-muted)"
+              role="status"
+              aria-live="polite"
+            >
+              {searchQuery
+                ? `${numberFormatter.format(products.length)} نتیجه برای «${searchQuery}»`
+                : `${numberFormatter.format(products.length)} محصول`}
+            </p>
           </div>
-        </section>
-      )}
+        }
+        sidebar={
+          categories.length > 0 ? (
+            <ProductCategoryFilter
+              categories={categories}
+              selectedCategorySlug={selectedCategorySlug}
+              searchQuery={searchQuery}
+            />
+          ) : null
+        }
+        emptyTitle={emptyTitle}
+        emptyDescription={
+          searchQuery
+            ? "عبارت دیگری را امتحان کنید یا فیلتر دسته‌بندی را تغییر دهید."
+            : "پس از ثبت محصول، اطلاعات آن در این بخش نمایش داده می‌شود."
+        }
+      />
     </>
   );
 }

@@ -7,11 +7,13 @@ import type { CategoryTableRow } from "@/features/category/types";
 type ProductCategoryFilterProps = {
   categories: CategoryTableRow[];
   selectedCategorySlug?: string;
+  searchQuery?: string;
 };
 
 export function ProductCategoryFilter({
   categories,
   selectedCategorySlug,
+  searchQuery,
 }: ProductCategoryFilterProps) {
   const totalProductCount = categories.reduce(
     (total, category) => total + category._count.products,
@@ -23,16 +25,29 @@ export function ProductCategoryFilter({
       name: "همه محصولات",
       slug: undefined,
       productCount: totalProductCount,
-      href: "/products",
     },
     ...categories.map((category) => ({
       id: category.id,
       name: category.name,
       slug: category.slug,
       productCount: category._count.products,
-      href: `/products?category=${encodeURIComponent(category.slug)}`,
     })),
   ];
+
+  function getCategoryHref(categorySlug?: string) {
+    const params = new URLSearchParams();
+
+    if (categorySlug) {
+      params.set("category", categorySlug);
+    }
+
+    if (searchQuery) {
+      params.set("q", searchQuery);
+    }
+
+    const queryString = params.toString();
+    return queryString ? `/products?${queryString}` : "/products";
+  }
 
   return (
     <aside className="min-w-0 rounded-lg border border-(--public-border) bg-(--public-surface) p-3 shadow-[0_1px_2px_rgba(0,0,0,0.28)]">
@@ -55,7 +70,7 @@ export function ProductCategoryFilter({
           return (
             <Link
               key={category.id}
-              href={category.href}
+              href={getCategoryHref(category.slug)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex h-9 min-w-[120px] max-w-[168px] shrink-0 items-center justify-between gap-2 rounded-md border border-(--public-border) bg-(--public-bg-alt) px-2.5 text-sm font-semibold text-(--public-text-secondary) transition-colors hover:border-(--brand-highlight) hover:bg-[#172338] hover:text-(--public-text-primary) focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-(--brand-focus-ring) lg:w-full lg:max-w-none lg:shrink",

@@ -16,6 +16,7 @@ export type ProductCreateDialogProps = {
 export type ProductTableProps = {
   categories: ProductCategoryOption[];
   products: ProductTableRow[];
+  emptyMessage?: string;
 };
 
 export type DeleteProductButtonProps = {

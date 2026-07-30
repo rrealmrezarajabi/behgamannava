@@ -15,11 +15,15 @@ import { UpdateProductDialog } from "./update-product-dialog";
 
 const priceFormatter = new Intl.NumberFormat("fa-IR");
 
-export function ProductTable({ categories, products }: ProductTableProps) {
+export function ProductTable({
+  categories,
+  products,
+  emptyMessage = "هنوز هیچ محصولی ثبت نشده است.",
+}: ProductTableProps) {
   if (products.length === 0) {
     return (
       <div className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
-        هنوز هیچ محصولی ثبت نشده است.
+        {emptyMessage}
       </div>
     );
   }
