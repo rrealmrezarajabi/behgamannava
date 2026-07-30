@@ -109,7 +109,7 @@ export function DashboardCharts({
         <CardContent className="pt-2">
           <ChartContainer
             config={messageChartConfig}
-            className="h-[260px] w-full"
+            className="h-65 w-full"
           >
             <AreaChart
               accessibilityLayer
@@ -187,7 +187,7 @@ export function DashboardCharts({
         <CardContent className="pt-3">
           {hasCategorizedProducts ? (
             <div className="space-y-2">
-              <div className="relative mx-auto h-[164px] max-w-[260px]">
+              <div className="relative mx-auto h-41 max-w-65">
                 <ChartContainer
                   config={productChartConfig}
                   className="h-full w-full"
@@ -252,7 +252,7 @@ export function DashboardCharts({
               </div>
             </div>
           ) : (
-            <div className="flex h-[260px] flex-col items-center justify-center gap-2 text-center">
+            <div className="flex h-65 flex-col items-center justify-center gap-2 text-center">
               <span className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                 <ChartPie className="size-5" />
               </span>
