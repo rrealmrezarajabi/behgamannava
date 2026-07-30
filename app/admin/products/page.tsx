@@ -1,3 +1,4 @@
+import { DebouncedSearch } from "@/components/shared/debounced-search";
 import { getCategoriesAdmin } from "@/features/category";
 import {
   getProductsAdmin,
@@ -5,10 +6,26 @@ import {
   ProductTable,
 } from "@/features/product";
 
-export default async function AdminProductsPage() {
+type AdminProductsPageProps = {
+  searchParams?: Promise<{
+    q?: string | string[];
+  }>;
+};
+
+function getSearchQuery(value?: string | string[]) {
+  return (Array.isArray(value) ? value[0] : value)?.trim();
+}
+
+const numberFormatter = new Intl.NumberFormat("fa-IR");
+
+export default async function AdminProductsPage({
+  searchParams,
+}: AdminProductsPageProps) {
+  const params = await searchParams;
+  const searchQuery = getSearchQuery(params?.q);
   const [categories, products] = await Promise.all([
     getCategoriesAdmin(),
-    getProductsAdmin(),
+    getProductsAdmin(searchQuery),
   ]);
 
   return (
@@ -24,7 +41,32 @@ export default async function AdminProductsPage() {
         <ProductCreateDialog categories={categories} />
       </div>
 
-      <ProductTable categories={categories} products={products} />
+      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+        <DebouncedSearch
+          label="جست‌وجوی محصولات پنل مدیریت"
+          placeholder="جست‌وجو در عنوان محصولات..."
+          className="max-w-xl"
+        />
+        <p
+          className="shrink-0 text-sm text-muted-foreground"
+          role="status"
+          aria-live="polite"
+        >
+          {searchQuery
+            ? `${numberFormatter.format(products.length)} نتیجه برای «${searchQuery}»`
+            : `${numberFormatter.format(products.length)} محصول`}
+        </p>
+      </div>
+
+      <ProductTable
+        categories={categories}
+        products={products}
+        emptyMessage={
+          searchQuery
+            ? "محصولی مطابق جست‌وجوی شما پیدا نشد."
+            : undefined
+        }
+      />
     </div>
   );
 }

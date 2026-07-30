@@ -337,7 +337,7 @@ describe("product persistence and image lifecycle", () => {
     );
   });
 
-  it("filters public products by category and maps public image URLs", async () => {
+  it("filters products by category and search while mapping public image URLs", async () => {
     const firstCategory = await createCategory("شبکه", "network");
     const secondCategory = await createCategory("اداری", "office");
     const older = await prisma.product.create({
@@ -365,7 +365,12 @@ describe("product persistence and image lifecycle", () => {
     const allProducts = await getProducts();
     const networkProducts = await getProducts("network");
     const missingProducts = await getProducts("missing-category");
+    const publicSearchProducts = await getProducts(undefined, "office");
+    const combinedFilters = await getProducts("network", "office");
     const adminProducts = await getProductsAdmin();
+    const adminTitleSearchProducts = await getProductsAdmin("office");
+    const adminSlugSearchProducts = await getProductsAdmin("network-product");
+    const adminCategorySearchProducts = await getProductsAdmin("اداری");
 
     expect(allProducts.map((product) => product.id)).toEqual([
       newer.id,
@@ -382,9 +387,39 @@ describe("product persistence and image lifecycle", () => {
       }),
     ]);
     expect(missingProducts).toEqual([]);
+    expect(publicSearchProducts.map((product) => product.id)).toEqual([
+      newer.id,
+    ]);
+    expect(combinedFilters).toEqual([]);
     expect(adminProducts[0]).toMatchObject({
       id: newer.id,
       imageUrl: "/test-uploads/office.png",
     });
+    expect(adminTitleSearchProducts.map((product) => product.id)).toEqual([
+      newer.id,
+    ]);
+    expect(adminSlugSearchProducts).toEqual([]);
+    expect(adminCategorySearchProducts).toEqual([]);
+  });
+
+  it("does not match public product descriptions when searching by title", async () => {
+    const category = await createCategory();
+    const product = await prisma.product.create({
+      data: {
+        ...productInput(category.id, {
+          title: "Router",
+          description: "عبارت فقط در توضیحات",
+          imageKey: "router.png",
+        }),
+        slug: "router",
+      },
+    });
+
+    await expect(getProducts(undefined, "فقط در توضیحات")).resolves.toEqual([]);
+    await expect(getProducts(undefined, "router")).resolves.toEqual([
+      expect.objectContaining({
+        id: product.id,
+      }),
+    ]);
   });
 });
