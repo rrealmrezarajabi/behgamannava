@@ -61,8 +61,10 @@ export function ContactMessageTable({ messages }: ContactMessageTableProps) {
                     <p className="truncate font-medium">{message.name}</p>
                   </div>
                 </TableCell>
-                <TableCell className="text-muted-foreground" dir="ltr">
-                  {message.phone}
+                <TableCell className="text-right text-muted-foreground">
+                  <span className="block text-right" dir="ltr">
+                    {message.phone}
+                  </span>
                 </TableCell>
                 <TableCell>
                   <p className="truncate text-muted-foreground">
