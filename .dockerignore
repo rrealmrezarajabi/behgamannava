@@ -2,12 +2,14 @@
 .gitignore
 node_modules
 .next
+.next-e2e
 .env
 .env.*
 !.env.example
 coverage
 playwright-report
 test-results
+public/uploads
 *.log
 .DS_Store
 .idea

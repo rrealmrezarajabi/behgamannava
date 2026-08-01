@@ -4,7 +4,14 @@ import path from "node:path";
 
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const localPort = Number(process.env.PLAYWRIGHT_PORT ?? "3000");
+
+if (!Number.isInteger(localPort) || localPort < 1 || localPort > 65535) {
+  throw new Error("PLAYWRIGHT_PORT must be a valid TCP port");
+}
+
+const baseURL =
+  process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${localPort}`;
 const usesLocalServer = !process.env.PLAYWRIGHT_BASE_URL;
 
 if (usesLocalServer) {
@@ -19,10 +26,12 @@ if (usesLocalServer) {
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  fullyParallel: true,
+  // The scenarios mutate one shared test database and Redis keyspace.
+  // Running them serially prevents cross-test cache and rate-limit races.
+  fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: 1,
   reporter: "html",
   use: {
     baseURL,
@@ -36,7 +45,7 @@ export default defineConfig({
   ],
   webServer: usesLocalServer
     ? {
-        command: "npm run test:e2e:prepare && npm run dev",
+        command: `npm run test:e2e:prepare && NEXT_DIST_DIR=.next-e2e npm run dev -- --port ${localPort}`,
         url: baseURL,
         reuseExistingServer: false,
         timeout: 120_000,

@@ -149,4 +149,31 @@ describe("local storage", () => {
       "/test-uploads/opaque-key.webp",
     );
   });
+
+  it("reads a stored file with its trusted content type", async () => {
+    const { readStoredFile, saveFile } = await loadStorage();
+    const contents = Buffer.from([1, 2, 3, 4]);
+    const key = await saveFile(contents, "image/webp");
+
+    await expect(readStoredFile(key)).resolves.toEqual({
+      contents: Uint8Array.from(contents).buffer,
+      contentType: "image/webp",
+    });
+  });
+
+  it("returns null for missing or unsupported public files", async () => {
+    const { readStoredFile } = await loadStorage();
+
+    await expect(readStoredFile("missing.png")).resolves.toBeNull();
+    await expect(readStoredFile("document.svg")).resolves.toBeNull();
+  });
+
+  it("rejects traversal while reading a stored file", async () => {
+    const { readStoredFile } = await loadStorage();
+
+    await expect(readStoredFile("../outside.png")).rejects.toMatchObject({
+      code: "STORAGE_ERROR",
+      message: "مسیر فایل نامعتبر است",
+    });
+  });
 });
