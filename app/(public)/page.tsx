@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 
 import { Hero } from "@/components/layout/hero";
 import { getProducts, PublicProductGrid } from "@/features/product";
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
+  await connection();
+
   const [products, services] = await Promise.all([getProducts(), getServices()]);
 
   return (

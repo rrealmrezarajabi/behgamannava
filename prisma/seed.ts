@@ -12,16 +12,22 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
-  const username = process.env.ADMIN_USERNAME
-  const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD!, 12);
+  const username = process.env.ADMIN_USERNAME;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!username || !password) {
+    throw new Error("ADMIN_USERNAME and ADMIN_PASSWORD are required for seed");
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
 
   await prisma.user.upsert({
     where: {
       username: username,
     },
-    update: {},
+    update: { passwordHash },
     create: {
-      username: username!,
+      username,
       passwordHash,
     },
   });

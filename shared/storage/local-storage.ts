@@ -1,7 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { StorageError } from "@/shared/errors";
@@ -17,6 +17,18 @@ const MIME_TO_EXTENSION: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
+};
+
+const EXTENSION_TO_MIME: Record<string, string> = Object.fromEntries(
+  Object.entries(MIME_TO_EXTENSION).map(([mimeType, extension]) => [
+    extension,
+    mimeType,
+  ]),
+);
+
+export type StoredFile = {
+  contents: ArrayBuffer;
+  contentType: string;
 };
 
 /**
@@ -82,6 +94,33 @@ export async function deleteFile(key: string): Promise<void> {
     if (!isNotFound) {
       throw new StorageError("حذف فایل ناموفق بود", { cause: error });
     }
+  }
+}
+
+export async function readStoredFile(key: string): Promise<StoredFile | null> {
+  const extension = path.extname(key).slice(1).toLowerCase();
+  const contentType = EXTENSION_TO_MIME[extension];
+
+  if (!contentType) return null;
+
+  const filePath = resolveSafePath(key);
+
+  try {
+    const contents = await readFile(/* turbopackIgnore: true */ filePath);
+
+    return {
+      contents: Uint8Array.from(contents).buffer,
+      contentType,
+    };
+  } catch (error) {
+    const isNotFound =
+      error instanceof Error &&
+      "code" in error &&
+      (error as NodeJS.ErrnoException).code === "ENOENT";
+
+    if (isNotFound) return null;
+
+    throw new StorageError("خواندن فایل ناموفق بود", { cause: error });
   }
 }
 
