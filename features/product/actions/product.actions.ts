@@ -41,28 +41,28 @@ function revalidateProductPages() {
 export async function createProductAction(
   input: unknown,
 ): Promise<ProductActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
-  const parsed = productSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
+    const parsed = productSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const product = await createProduct(parsed.data);
 
     revalidateProductPages();
@@ -79,28 +79,28 @@ export async function createProductAction(
 export async function deleteProductAction(
   input: unknown,
 ): Promise<DeleteProductActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
-  const parsed = deleteProductSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
+    const parsed = deleteProductSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const deletedProduct = await deleteProduct(parsed.data);
 
     revalidateProductPages();
@@ -117,28 +117,28 @@ export async function deleteProductAction(
 export async function updateProductAction(
   input: unknown,
 ): Promise<UpdateProductActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
-  const parsed = updateProductSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
+    const parsed = updateProductSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const product = await updateProduct(parsed.data);
 
     revalidateProductPages();

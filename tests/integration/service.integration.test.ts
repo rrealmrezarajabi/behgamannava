@@ -205,6 +205,13 @@ describe("service persistence and image lifecycle", () => {
     );
   });
 
+  it("returns NotFoundError when deleting a missing service", async () => {
+    await expect(
+      deleteService({ id: "cmissingservice0000000000000" }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect(revalidateTagMock).not.toHaveBeenCalled();
+  });
+
   it("successfully deletes a row when its image is already missing", async () => {
     const service = await createService(
       serviceInput({ imageKey: "already-missing.png" }),

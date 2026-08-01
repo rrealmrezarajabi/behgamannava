@@ -7,6 +7,7 @@ import path from "node:path";
 import { StorageError } from "@/shared/errors";
 
 const UPLOAD_DIRECTORY = path.resolve(
+  /* turbopackIgnore: true */
   process.env.STORAGE_LOCAL_DIRECTORY ?? "./storage/uploads",
 );
 
@@ -60,8 +61,8 @@ export async function saveFile(
   try {
     await mkdir(UPLOAD_DIRECTORY, { recursive: true });
     await writeFile(filePath, buffer, { mode: 0o644 });
-  } catch {
-    throw new StorageError("ذخیره‌سازی فایل ناموفق بود");
+  } catch (error) {
+    throw new StorageError("ذخیره‌سازی فایل ناموفق بود", { cause: error });
   }
 
   return key;
@@ -79,7 +80,7 @@ export async function deleteFile(key: string): Promise<void> {
       (error as NodeJS.ErrnoException).code === "ENOENT";
 
     if (!isNotFound) {
-      throw new StorageError("حذف فایل ناموفق بود");
+      throw new StorageError("حذف فایل ناموفق بود", { cause: error });
     }
   }
 }

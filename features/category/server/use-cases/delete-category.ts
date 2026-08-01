@@ -1,8 +1,8 @@
-import { Prisma } from "@/app/generated/prisma/client";
 import { revalidateTag } from "next/cache";
 
 import prisma from "@/shared/db/prisma";
-import { CategoryInUseError } from "@/shared/errors";
+import { CategoryInUseError, NotFoundError } from "@/shared/errors";
+import { isPrismaErrorCode } from "@/shared/errors/prisma-error";
 import type { DeleteCategoryInput } from "@/features/category/types";
 
 export async function deleteCategory(input: DeleteCategoryInput) {
@@ -14,11 +14,12 @@ export async function deleteCategory(input: DeleteCategoryInput) {
     revalidateTag("categories", "max");
     revalidateTag("products", "max");
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2003"
-    ) {
+    if (isPrismaErrorCode(error, "P2003")) {
       throw new CategoryInUseError();
+    }
+
+    if (isPrismaErrorCode(error, "P2025")) {
+      throw new NotFoundError("دسته‌بندی");
     }
 
     throw error;

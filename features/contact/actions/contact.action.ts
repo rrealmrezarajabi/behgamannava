@@ -42,30 +42,31 @@ function toContactMessageDTO(message: ContactMessage): ContactMessageDTO {
 export async function submitContactMessageAction(
   input: unknown,
 ): Promise<SubmitContactMessageActionResult> {
-  const ip = await getClientIp();
-  const { success: withinLimit,reset } = await contactFormRateLimit.limit(ip);
-
-  if (!withinLimit) {
-    const minutesLeft = Math.ceil((reset - Date.now()) / 1000 / 60);
-    return {
-      success: false,
-      code: "RATE_LIMITED",
-      message: `شما به سقف ارسال پیام رسیده‌اید. لطفاً ${minutesLeft} دقیقه دیگر دوباره تلاش کنید`,
-    };
-  }
-
-  const parsed = createContactMessageSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const ip = await getClientIp();
+    const { success: withinLimit, reset } =
+      await contactFormRateLimit.limit(ip);
+
+    if (!withinLimit) {
+      const minutesLeft = Math.ceil((reset - Date.now()) / 1000 / 60);
+      return {
+        success: false,
+        code: "RATE_LIMITED",
+        message: `شما به سقف ارسال پیام رسیده‌اید. لطفاً ${minutesLeft} دقیقه دیگر دوباره تلاش کنید`,
+      };
+    }
+
+    const parsed = createContactMessageSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const message = await createContactMessage(parsed.data);
     revalidateContactMessagePages();
     return { success: true, data: toContactMessageDTO(message) };
@@ -77,28 +78,28 @@ export async function submitContactMessageAction(
 export async function deleteContactMessageAction(
   input: unknown,
 ): Promise<DeleteContactMessageActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
-  const parsed = deleteContactMessageSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
+    const parsed = deleteContactMessageSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const deletedMessage = await deleteContactMessage(parsed.data);
 
     revalidateContactMessagePages();
@@ -115,28 +116,28 @@ export async function deleteContactMessageAction(
 export async function updateContactMessageStatusAction(
   input: unknown,
 ): Promise<UpdateContactMessageStatusActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
-  const parsed = updateContactMessageStatusSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
+    const parsed = updateContactMessageStatusSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const message = await updateContactMessageStatus(parsed.data);
 
     revalidateContactMessagePages();

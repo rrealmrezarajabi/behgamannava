@@ -38,28 +38,28 @@ function revalidateServicePages() {
 export async function createServiceAction(
   input: unknown,
 ): Promise<ServiceActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
-  const parsed = serviceSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
+    const parsed = serviceSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const service = await createService(parsed.data);
 
     revalidateServicePages();
@@ -76,28 +76,28 @@ export async function createServiceAction(
 export async function deleteServiceAction(
   input: unknown,
 ): Promise<DeleteServiceActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
-  const parsed = deleteServiceSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
+    const parsed = deleteServiceSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const deletedService = await deleteService(parsed.data);
 
     revalidateServicePages();
@@ -114,28 +114,28 @@ export async function deleteServiceAction(
 export async function updateServiceAction(
   input: unknown,
 ): Promise<UpdateServiceActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
-  const parsed = updateServiceSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      code: "VALIDATION_ERROR",
-      message: "اطلاعات واردشده معتبر نیست",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
+    const parsed = updateServiceSchema.safeParse(input);
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "اطلاعات واردشده معتبر نیست",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
     const service = await updateService(parsed.data);
 
     revalidateServicePages();

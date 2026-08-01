@@ -5,6 +5,7 @@ import { revalidateTag } from "next/cache";
 import prisma from "@/shared/db/prisma";
 import { NotFoundError, ServiceSlugAlreadyExistsError } from "@/shared/errors";
 import { reportUnexpectedError } from "@/shared/errors/report-error";
+import { isPrismaErrorCode } from "@/shared/errors/prisma-error";
 import { deleteFile } from "@/shared/storage/local-storage";
 import type { UpdateServiceInput } from "@/features/service/types";
 
@@ -30,15 +31,29 @@ export async function updateService(input: UpdateServiceInput) {
     throw new ServiceSlugAlreadyExistsError();
   }
 
-  const service = await prisma.service.update({
-    where: { id: input.id },
-    data: {
-      title: input.title,
-      slug,
-      description: input.description,
-      imageKey: input.imageKey,
-    },
-  });
+  let service;
+
+  try {
+    service = await prisma.service.update({
+      where: { id: input.id },
+      data: {
+        title: input.title,
+        slug,
+        description: input.description,
+        imageKey: input.imageKey,
+      },
+    });
+  } catch (error) {
+    if (isPrismaErrorCode(error, "P2002")) {
+      throw new ServiceSlugAlreadyExistsError();
+    }
+
+    if (isPrismaErrorCode(error, "P2025")) {
+      throw new NotFoundError("خدمت");
+    }
+
+    throw error;
+  }
 
   if (currentService.imageKey !== input.imageKey) {
     try {

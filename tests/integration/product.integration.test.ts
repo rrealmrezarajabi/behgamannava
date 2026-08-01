@@ -255,6 +255,13 @@ describe("product persistence and image lifecycle", () => {
     );
   });
 
+  it("returns NotFoundError when deleting a missing product", async () => {
+    await expect(
+      deleteProduct({ id: "cmissingproduct0000000000000" }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect(revalidateTagMock).not.toHaveBeenCalled();
+  });
+
   it("successfully deletes a row when its image is already missing", async () => {
     const category = await createCategory();
     const product = await createProduct(

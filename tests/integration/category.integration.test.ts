@@ -5,6 +5,7 @@ import prisma from "@/shared/db/prisma";
 import {
   CategoryInUseError,
   DuplicateSlugError,
+  NotFoundError,
 } from "@/shared/errors";
 import { generateSlug } from "@/lib/slug-generator";
 import { createCategory } from "@/features/category/server/use-cases/create-category";
@@ -131,12 +132,12 @@ describe("category persistence", () => {
     expect(revalidateTagMock).not.toHaveBeenCalled();
   });
 
-  it("rethrows a non-foreign-key Prisma error without invalidating", async () => {
+  it("maps a missing category to NotFoundError without invalidating", async () => {
     const missingId = "cmissingcategory000000000000";
 
-    await expect(deleteCategory({ id: missingId })).rejects.toMatchObject({
-      code: "P2025",
-    });
+    await expect(deleteCategory({ id: missingId })).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
     expect(revalidateTagMock).not.toHaveBeenCalled();
   });
 
