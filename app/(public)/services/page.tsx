@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Wrench } from "lucide-react";
 
 import { PublicPageHero } from "@/components/layout/public-page-hero";
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
+  await connection();
+
   const services = await getServices();
 
   return (
