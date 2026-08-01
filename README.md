@@ -35,6 +35,9 @@ clears the E2E upload directory, and starts the Next.js development server
 automatically. Set `PLAYWRIGHT_BASE_URL` to run the tests against an
 already-running deployment instead.
 
+راهنمای کامل فارسی تست‌ها، معماری تست و روش اجرای هر مجموعه در
+[`docs/TESTING.md`](docs/TESTING.md) قرار دارد.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
