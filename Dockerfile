@@ -20,6 +20,17 @@ COPY . .
 RUN DATABASE_URL=postgresql://unused:unused@127.0.0.1:5432/unused npx prisma generate
 RUN npm run build
 
+FROM base AS migrator
+
+COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
+COPY --chown=node:node package.json package-lock.json prisma.config.ts tsconfig.json ./
+COPY --chown=node:node prisma ./prisma
+COPY --from=builder --chown=node:node /app/app/generated/prisma ./app/generated/prisma
+
+USER node
+
+CMD ["npx", "prisma", "migrate", "deploy"]
+
 FROM base AS runner
 
 ENV NODE_ENV=production \
