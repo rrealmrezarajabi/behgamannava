@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { PublicPageHero } from "@/components/layout/public-page-hero";
 import { DebouncedSearch } from "@/components/shared/debounced-search";
 import { getCategories } from "@/features/category";
@@ -6,6 +8,12 @@ import {
   PublicProductGrid,
   getProducts,
 } from "@/features/product";
+
+export const metadata: Metadata = {
+  title: "محصولات شبکه و فناوری اطلاعات | بهگامان نواگستر صبا",
+  description:
+    "مشاهده محصولات و تجهیزات شبکه، فناوری اطلاعات و ماشین‌های اداری قابل ارائه توسط بهگامان نواگستر صبا.",
+};
 
 type ProductsPageProps = {
   searchParams?: Promise<{

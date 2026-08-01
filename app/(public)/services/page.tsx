@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Wrench } from "lucide-react";
 
 import { PublicPageHero } from "@/components/layout/public-page-hero";
 import { PublicServiceGrid, getServices } from "@/features/service";
+
+export const metadata: Metadata = {
+  title: "خدمات شبکه و سیستم‌های امنیتی | بهگامان نواگستر صبا",
+  description:
+    "خدمات طراحی، اجرا و پشتیبانی شبکه، نصب سیستم‌های حفاظتی و امنیتی و تعمیرات تخصصی تجهیزات اداری.",
+};
 
 export default async function ServicesPage() {
   const services = await getServices();

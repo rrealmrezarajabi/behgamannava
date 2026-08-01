@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
+
 import { Hero } from "@/components/layout/hero";
 import { getProducts, PublicProductGrid } from "@/features/product";
 import { getServices, PublicServiceGrid } from "@/features/service";
+
+export const metadata: Metadata = {
+  title: "بهگامان نواگستر صبا | خدمات شبکه و تجهیزات اداری",
+  description:
+    "ارائه خدمات طراحی و پشتیبانی شبکه، سیستم‌های امنیتی، تعمیرات تجهیزات اداری و فروش تجهیزات فناوری اطلاعات در اسدآباد.",
+};
 
 export default async function HomePage() {
   const [products, services] = await Promise.all([getProducts(), getServices()]);
