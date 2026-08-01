@@ -1,8 +1,21 @@
 import "dotenv/config";
 
+import path from "node:path";
+
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const usesLocalServer = !process.env.PLAYWRIGHT_BASE_URL;
+
+if (usesLocalServer) {
+  process.env.DATABASE_URL =
+    "postgresql://behgaman_test:behgaman_test@localhost:5433/behgaman_test";
+  process.env.STORAGE_LOCAL_DIRECTORY = path.join(
+    process.cwd(),
+    "public/uploads/e2e",
+  );
+  process.env.STORAGE_PUBLIC_BASE_URL = "/uploads/e2e";
+}
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -21,12 +34,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: process.env.PLAYWRIGHT_BASE_URL
-    ? undefined
-    : {
-        command: "npm run dev",
+  webServer: usesLocalServer
+    ? {
+        command: "npm run test:e2e:prepare && npm run dev",
         url: baseURL,
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
         timeout: 120_000,
-      },
+      }
+    : undefined,
 });

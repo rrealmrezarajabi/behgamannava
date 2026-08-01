@@ -24,15 +24,16 @@ Install Playwright's Chromium browser once:
 npx playwright install chromium
 ```
 
-Make sure `.env` contains `ADMIN_USERNAME` and `ADMIN_PASSWORD`, and that the
-configured database has been migrated and seeded. Then run:
+Make sure `.env` contains `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Then run:
 
 ```bash
 npm run test:e2e
 ```
 
-Playwright starts the Next.js development server automatically. Set
-`PLAYWRIGHT_BASE_URL` to run the tests against an already-running deployment.
+Playwright starts `postgres_test`, migrates and seeds the isolated test database,
+clears the E2E upload directory, and starts the Next.js development server
+automatically. Set `PLAYWRIGHT_BASE_URL` to run the tests against an
+already-running deployment instead.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
