@@ -13,6 +13,9 @@ export function requiredEnv(name: "ADMIN_USERNAME" | "ADMIN_PASSWORD") {
 }
 
 export async function useIsolatedClientIp(page: Page) {
+  await page.route("**/monitoring**", async (route) => {
+    await route.fulfill({ status: 200, body: "" });
+  });
   await page.setExtraHTTPHeaders({
     "x-forwarded-for": `playwright-${randomUUID()}`,
   });
