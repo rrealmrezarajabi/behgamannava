@@ -16,6 +16,24 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## End-to-end tests
+
+Install Playwright's Chromium browser once:
+
+```bash
+npx playwright install chromium
+```
+
+Make sure `.env` contains `ADMIN_USERNAME` and `ADMIN_PASSWORD`, and that the
+configured database has been migrated and seeded. Then run:
+
+```bash
+npm run test:e2e
+```
+
+Playwright starts the Next.js development server automatically. Set
+`PLAYWRIGHT_BASE_URL` to run the tests against an already-running deployment.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
