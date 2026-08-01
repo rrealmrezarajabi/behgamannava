@@ -4,6 +4,31 @@
 
 > هر عبارتی مثل `<SERVER_IP>` یا `<DOMAIN>` یک placeholder است. خود علامت‌های `<` و `>` را وارد نکنید و مقدار واقعی را جایگزین کنید.
 
+> فرمان‌های این سند برای یک کامپیوتر local مبتنی بر Linux/macOS و یک VPS تازه با Ubuntu LTS نوشته شده‌اند. در Windows بهتر است از WSL2 استفاده کنید. فرمانی را که خروجی یا مفهومش را متوجه نشده‌اید روی سرور production اجرا نکنید.
+
+### مشخصات واقعی این پروژه
+
+| بخش | پیاده‌سازی پروژه |
+|---|---|
+| Runtime | Node.js 24 Alpine |
+| Framework | Next.js 16 با خروجی `standalone` |
+| Database | PostgreSQL 16 |
+| ORM/Migration | Prisma 7 و `prisma migrate deploy` |
+| Authentication | Auth.js/NextAuth با session نوع JWT |
+| Rate limit | Upstash Redis برای login و فرم تماس |
+| File storage | volume محلی Docker برای تصاویر uploadشده |
+| Monitoring | Sentry در `NODE_ENV=production` |
+| Reverse proxy/TLS | Caddy روی خود VPS |
+| CI/CD | GitHub Actions و deploy از طریق SSH |
+
+### محدودیت‌های معماری فعلی
+
+- storage فایل‌ها local و مناسب یک VPS است؛ برای چند app server باید به object storage مانند S3 مهاجرت شود.
+- PostgreSQL روی همان VPS اجرا می‌شود؛ availability آن به سلامت همان سرور وابسته است.
+- `/api/health` اتصال PostgreSQL را بررسی می‌کند، اما Upstash Redis، Caddy و فضای دیسک را بررسی نمی‌کند.
+- CI فعلی lint، unit test، integration test و build را اجرا می‌کند؛ E2E باید طبق بخش local به‌صورت جدا اجرا شود.
+- workflow قبل از deploy خودکار backup نمی‌گیرد؛ قبل از merge کردن migration پرریسک، backup دستی یا زمان‌بندی‌شده الزامی است.
+
 ## فهرست مسیر کلی
 
 1. تست پروژه در کامپیوتر شخصی
@@ -74,10 +99,10 @@ openssl rand -hex 32
 نمونه ساختار `.env`:
 
 ```dotenv
-POSTGRES_DB=behgamandb
-POSTGRES_USER=behgaman
+POSTGRES_DB=behgamannava
+POSTGRES_USER=behgamannava_app
 POSTGRES_PASSWORD=<RANDOM_DATABASE_PASSWORD>
-DATABASE_URL=postgresql://behgaman:<RANDOM_DATABASE_PASSWORD>@localhost:5432/behgamandb
+DATABASE_URL=postgresql://behgamannava_app:<RANDOM_DATABASE_PASSWORD>@localhost:5432/behgamannava
 
 AUTH_SECRET=<RANDOM_AUTH_SECRET>
 ADMIN_USERNAME=<LOCAL_ADMIN_USERNAME>
@@ -181,7 +206,17 @@ docker compose --env-file .env.production -f compose.prod.yml stop
 
 ## ۳. آماده‌کردن کد قبل از خرید سرور
 
-Pull Request مربوط به branch `chore/production-readiness` را باز کنید، منتظر سبزشدن CI بمانید و آن را داخل `main` merge کنید.
+مطمئن شوید تغییرات production داخل branch `main` قرار گرفته‌اند و CI آن branch سبز است. اگر تغییرات هنوز روی branch دیگری هستند، Pull Request بسازید، منتظر سبزشدن CI بمانید و سپس آن را داخل `main` merge کنید.
+
+وجود فایل‌های لازم را در GitHub کنترل کنید:
+
+```text
+Dockerfile
+compose.prod.yml
+.env.production.example
+.github/workflows/pipeline.yml
+docs/DEPLOYMENT.md
+```
 
 Workflow طوری تنظیم شده که تا وقتی Repository Variable زیر وجود نداشته باشد، deploy انجام نمی‌شود:
 
@@ -244,6 +279,13 @@ UPSTASH_REDIS_REST_TOKEN
 
 از Standard Token استفاده کنید؛ برنامه برای rate limit نیاز به نوشتن دارد. Token را داخل Git، issue یا چت عمومی قرار ندهید. راهنمای رسمی: [Upstash Redis Getting Started](https://upstash.com/docs/redis/overall/getstarted).
 
+در پیاده‌سازی فعلی، محدودیت‌ها این‌ها هستند:
+
+- login: حداکثر ۳ تلاش در ۱۵ دقیقه برای هر IP
+- فرم تماس: حداکثر ۲ پیام در یک ساعت برای هر IP
+
+برای local/test و production دیتابیس Upstash جدا بسازید تا تست‌ها rate limit یا quota سایت واقعی را مصرف نکنند.
+
 ---
 
 ## ۶. اتصال اولیه به VPS
@@ -265,7 +307,7 @@ ssh -p <SSH_PORT> root@<SERVER_IP>
 ```bash
 apt update
 apt upgrade -y
-apt install -y git curl ca-certificates nano ufw
+apt install -y git curl ca-certificates nano ufw openssl dnsutils cron
 ```
 
 timezone اختیاری:
@@ -401,6 +443,8 @@ docker compose version
 
 اگر VPS شما IPv6 ندارد، record نوع `AAAA` اشتباه را حذف کنید. اگر از Cloudflare استفاده می‌کنید، برای اولین دریافت certificate موقتاً Proxy را روی `DNS only` قرار دهید.
 
+اگر فقط دامنه اصلی را می‌خواهید و `www` لازم نیست، record و block مربوط به `www` را از DNS و Caddyfile حذف کنید؛ DNS و Caddyfile باید با هم هماهنگ باشند.
+
 از کامپیوتر خودتان بررسی کنید:
 
 ```bash
@@ -469,6 +513,8 @@ cd /srv/behgamannava
 git checkout main
 ```
 
+GitHub در تست SSH پیام موفقیت احراز هویت و نداشتن shell access را نمایش می‌دهد؛ نداشتن shell روی GitHub طبیعی است.
+
 کنترل نهایی:
 
 ```bash
@@ -513,10 +559,13 @@ UPSTASH_REDIS_REST_TOKEN=<UPSTASH_STANDARD_REST_TOKEN>
 
 - مقدار واقعی را جایگزین placeholderها کنید.
 - فاصله قبل یا بعد `=` نگذارید.
+- برای `POSTGRES_PASSWORD` و `AUTH_SECRET` از خروجی hex استفاده کنید.
+- اگر password ادمین شامل فاصله، `#` یا علامت‌های خاص است، برای جلوگیری از تفسیر اشتباه env بهتر است آن را نیز با یک مقدار طولانی شامل حروف و اعداد تنظیم کنید.
 - `DATABASE_URL` را اضافه نکنید؛ Compose آن را می‌سازد.
 - متغیرهای storage را اضافه نکنید؛ Compose آن‌ها را می‌سازد.
 - فایل را commit نکنید.
 - تغییر `POSTGRES_PASSWORD` بعد از ساخته‌شدن volume، password دیتابیس موجود را خودکار عوض نمی‌کند.
+- `ADMIN_USERNAME` و `ADMIN_PASSWORD` فقط هنگام اجرای سرویس `seed` خوانده می‌شوند؛ تغییر فایل به‌تنهایی credential ادمین داخل دیتابیس را عوض نمی‌کند.
 
 اعتبارسنجی بدون چاپ secretها:
 
@@ -542,6 +591,14 @@ docker compose --env-file .env.production -f compose.prod.yml up -d --build --wa
 ```
 
 در اولین build دانلود imageها و نصب dependencyها چند دقیقه زمان می‌برد.
+
+این فرمان سه کار را به‌ترتیب انجام می‌دهد:
+
+1. image مربوط به migration و app را می‌سازد.
+2. PostgreSQL را بالا می‌آورد و منتظر healthy شدن آن می‌ماند.
+3. migration را اجرا می‌کند و فقط در صورت موفقیت، app را شروع می‌کند.
+
+داده دیتابیس و uploadها داخل Docker volume ذخیره می‌شوند و با rebuild یا `docker compose down` معمولی حذف نمی‌شوند. گزینه `-v` را استفاده نکنید.
 
 وضعیت:
 
@@ -569,6 +626,8 @@ docker compose --env-file .env.production -f compose.prod.yml --profile seed run
 curl --fail http://127.0.0.1:3000/api/health
 curl --fail --output /dev/null http://127.0.0.1:3000/
 ```
+
+قبل از ادامه، ورود ادمین را نیز از طریق SSH tunnel یا بعد از فعال‌شدن Caddy تست کنید. health موفق فقط PostgreSQL را تأیید می‌کند و جای smoke test رابط کاربری را نمی‌گیرد.
 
 اگر خطا رخ داد:
 
@@ -619,6 +678,8 @@ sudo systemctl reload caddy
 sudo systemctl status caddy --no-pager
 ```
 
+در Caddy نیازی به تنظیم دستی headerهای `Host` یا `X-Forwarded-*` نیست؛ reverse proxy استاندارد آن‌ها را مدیریت می‌کند و app نیز `AUTH_TRUST_HOST=true` دارد.
+
 تست:
 
 ```bash
@@ -650,19 +711,19 @@ Workflow پروژه در `.github/workflows/pipeline.yml` قرار دارد:
 این کلید را روی کامپیوتر امن خودتان بسازید، نه داخل repository:
 
 ```bash
-ssh-keygen -t ed25519 -C "github-actions-behgamannava" -f ./github_actions_behgamannava -N ""
+ssh-keygen -t ed25519 -C "github-actions-behgamannava" -f ~/.ssh/github_actions_behgamannava -N ""
 ```
 
 public key را روی سرور نصب کنید:
 
 ```bash
-ssh-copy-id -i ./github_actions_behgamannava.pub deploy@<SERVER_IP>
+ssh-copy-id -i ~/.ssh/github_actions_behgamannava.pub deploy@<SERVER_IP>
 ```
 
 تست:
 
 ```bash
-ssh -i ./github_actions_behgamannava deploy@<SERVER_IP> 'whoami && cd /srv/behgamannava && git status'
+ssh -i ~/.ssh/github_actions_behgamannava deploy@<SERVER_IP> 'whoami && cd /srv/behgamannava && git status'
 ```
 
 باید `deploy` و وضعیت repository را نمایش دهد.
@@ -678,8 +739,8 @@ sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 روی کامپیوتر خودتان:
 
 ```bash
-ssh-keyscan -H -p 22 <SERVER_IP> > github_actions_known_hosts
-ssh-keygen -lf github_actions_known_hosts
+ssh-keyscan -t ed25519 -H -p 22 <SERVER_IP> > ~/.ssh/github_actions_known_hosts
+ssh-keygen -lf ~/.ssh/github_actions_known_hosts
 ```
 
 fingerprintها را مقایسه کنید. اگر پورت SSH متفاوت است، `22` را عوض کنید.
@@ -701,12 +762,18 @@ Repository → Settings → Environments → New environment
 | `DEPLOY_USER` | `deploy` |
 | `DEPLOY_PATH` | `/srv/behgamannava` |
 | `DEPLOY_SSH_KEY` | تمام محتوای فایل private key یعنی `github_actions_behgamannava` |
-| `DEPLOY_KNOWN_HOSTS` | تمام محتوای `github_actions_known_hosts` |
+| `DEPLOY_KNOWN_HOSTS` | تمام محتوای `~/.ssh/github_actions_known_hosts` |
+
+اگر plan یک repository خصوصی امکان Environment Secret نمی‌دهد، همین نام‌ها را در مسیر زیر به‌صورت Repository Secret بسازید؛ workflow از هر دو حالت پشتیبانی می‌کند:
+
+```text
+Repository → Settings → Secrets and variables → Actions → Secrets
+```
 
 private key را نمایش دهید و کامل کپی کنید:
 
 ```bash
-cat ./github_actions_behgamannava
+cat ~/.ssh/github_actions_behgamannava
 ```
 
 بعد از ثبت Secret، فایل‌های key را در جای امن نگه دارید و هرگز commit نکنید.
@@ -719,7 +786,7 @@ cat ./github_actions_behgamannava
 Repository → Settings → Secrets and variables → Actions → Secrets
 ```
 
-نبودن آن نباید مانع اجرای برنامه شود؛ فقط upload شدن source mapهای Sentry انجام نمی‌شود.
+نبودن آن نباید مانع اجرای برنامه شود؛ فقط upload شدن source mapهای Sentry در build مربوط به CI انجام نمی‌شود. runtime Sentry با DSN موجود در پروژه همچنان فعال است. توجه کنید image نهایی دوباره روی VPS build می‌شود؛ برای تطبیق تضمین‌شده source map با همان artifact باید در آینده image یک‌بار در CI ساخته و از registry روی سرور pull شود. این موضوع blocker deploy فعلی نیست، ولی هنگام عیب‌یابی stack traceهای minifyشده باید در نظر گرفته شود.
 
 ### ۱۴.۵ فعال‌کردن deploy
 
@@ -740,6 +807,17 @@ Value: true
 
 در صورت موفقیت، jobهای `Lint, test, and build` و `Deploy main to production` سبز می‌شوند. راهنمای رسمی Environmentها: [GitHub deployment environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
+بعد از اولین اجرای موفق، در سرور بررسی کنید commit واقعاً همان commit مورد انتظار است:
+
+```bash
+cd /srv/behgamannava
+git rev-parse --short HEAD
+git status --short
+docker compose --env-file .env.production -f compose.prod.yml ps
+```
+
+`git status --short` نباید تغییر tracked نشان دهد. `.env.production` به‌دلیل gitignore نمایش داده نمی‌شود.
+
 ---
 
 ## ۱۵. انتشار نسخه‌های بعدی
@@ -749,12 +827,13 @@ Value: true
 1. تغییرات روی branch جدا انجام شوند.
 2. Pull Request ساخته شود.
 3. CI سبز شود.
-4. Pull Request داخل `main` merge شود.
-5. GitHub Actions خودکار به سرور SSH می‌زند.
-6. سرور `main` را pull می‌کند.
-7. Docker image جدید ساخته می‌شود.
-8. migration اجرا می‌شود.
-9. فقط بعد از موفقیت migration، app جدید healthy می‌شود.
+4. اگر Pull Request شامل migration دیتابیس است، قبل از merge backup بگیرید.
+5. Pull Request داخل `main` merge شود.
+6. GitHub Actions خودکار به سرور SSH می‌زند.
+7. سرور `main` را pull می‌کند.
+8. Docker image جدید ساخته می‌شود.
+9. migration اجرا می‌شود.
+10. فقط بعد از موفقیت migration، app جدید healthy می‌شود.
 
 deploy دستی در صورت خرابی GitHub Actions:
 
@@ -793,21 +872,24 @@ docker compose --env-file .env.production -f compose.prod.yml --profile seed run
 
 ```bash
 cd /srv/behgamannava
-mkdir -p backups
-chmod 700 backups
+sudo install -d -o deploy -g deploy -m 700 /var/backups/behgamannava
+BACKUP_DIR=/var/backups/behgamannava
 ```
 
 ### ۱۷.۱ backup دیتابیس
 
 ```bash
-docker compose --env-file .env.production -f compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "backups/database-$(date +%F-%H%M%S).dump"
+docker compose --env-file .env.production -f compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$BACKUP_DIR/database-$(date +%F-%H%M%S).dump"
 ```
 
-کنترل فایل:
+کنترل کنید آخرین فایل خالی نباشد:
 
 ```bash
-ls -lh backups/
+LATEST_DB_BACKUP=$(ls -1t "$BACKUP_DIR"/database-*.dump | head -n 1)
+test -s "$LATEST_DB_BACKUP" && echo "Database backup OK: $LATEST_DB_BACKUP"
 ```
+
+اگر پیام `Database backup OK` نمایش داده نشد، backup معتبر نیست و نباید به آن اعتماد کنید.
 
 ### ۱۷.۲ پیدا کردن نام volume آپلود
 
@@ -822,10 +904,88 @@ echo "$UPLOAD_VOLUME"
 ### ۱۷.۳ backup آپلودها
 
 ```bash
-docker run --rm -v "$UPLOAD_VOLUME":/data:ro -v "$PWD/backups":/backup alpine sh -c 'tar czf /backup/uploads-latest.tar.gz -C /data .'
+BACKUP_STAMP=$(date +%F-%H%M%S)
+docker run --rm -v "$UPLOAD_VOLUME":/data:ro -v "$BACKUP_DIR":/backup alpine sh -c "tar czf /backup/uploads-$BACKUP_STAMP.tar.gz -C /data ."
+test -s "$BACKUP_DIR/uploads-$BACKUP_STAMP.tar.gz" && echo "Upload backup OK"
 ```
 
 backupها را فقط روی همان VPS نگه ندارید؛ آن‌ها را به storage یا سرور دیگری منتقل کنید.
+
+### ۱۷.۴ زمان‌بندی backup روزانه
+
+دایرکتوری امن backup را آماده کنید:
+
+```bash
+sudo install -d -o deploy -g deploy -m 700 /var/backups/behgamannava
+sudo nano /usr/local/bin/behgamannava-backup
+```
+
+این script را دقیقاً داخل فایل قرار دهید:
+
+```bash
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+APP_DIR=/srv/behgamannava
+BACKUP_DIR=/var/backups/behgamannava
+RETENTION_DAYS=14
+STAMP=$(date +%F-%H%M%S)
+
+cd "$APP_DIR"
+umask 077
+
+compose=(docker compose --env-file .env.production -f compose.prod.yml)
+
+"${compose[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$BACKUP_DIR/database-$STAMP.dump"
+test -s "$BACKUP_DIR/database-$STAMP.dump"
+
+app_container=$("${compose[@]}" ps -q app)
+test -n "$app_container"
+
+upload_volume=$(docker inspect "$app_container" --format '{{range .Mounts}}{{if eq .Destination "/app/storage/uploads"}}{{.Name}}{{end}}{{end}}')
+test -n "$upload_volume"
+
+docker run --rm \
+  -v "$upload_volume":/data:ro \
+  -v "$BACKUP_DIR":/backup \
+  alpine sh -c "tar czf /backup/uploads-$STAMP.tar.gz -C /data ."
+
+test -s "$BACKUP_DIR/uploads-$STAMP.tar.gz"
+
+find "$BACKUP_DIR" -type f -name 'database-*.dump' -mtime +"$RETENTION_DAYS" -delete
+find "$BACKUP_DIR" -type f -name 'uploads-*.tar.gz' -mtime +"$RETENTION_DAYS" -delete
+```
+
+دسترسی و اجرای آزمایشی:
+
+```bash
+sudo chown root:root /usr/local/bin/behgamannava-backup
+sudo chmod 755 /usr/local/bin/behgamannava-backup
+/usr/local/bin/behgamannava-backup
+ls -lh /var/backups/behgamannava
+```
+
+اگر اجرای آزمایشی موفق بود، cron کاربر deploy را باز کنید:
+
+```bash
+sudo systemctl enable --now cron
+crontab -e
+```
+
+این خط هر روز ساعت 03:15 backup می‌گیرد:
+
+```cron
+15 3 * * * /usr/local/bin/behgamannava-backup >> /var/backups/behgamannava/backup.log 2>&1
+```
+
+کنترل cron:
+
+```bash
+crontab -l
+tail -n 100 /var/backups/behgamannava/backup.log
+```
+
+این script فایل‌های قدیمی‌تر از ۱۴ روز را حذف می‌کند، اما هنوز باید نسخه‌ای off-site داشته باشید. خرابی کامل VPS تمام backupهای روی همان دیسک را نیز از بین می‌برد.
 
 ---
 
@@ -833,24 +993,46 @@ backupها را فقط روی همان VPS نگه ندارید؛ آن‌ها ر�
 
 Restore داده فعلی را overwrite می‌کند. قبل از انجام آن از وضعیت فعلی نیز backup بگیرید.
 
+backupهای دستی و زمان‌بندی‌شده در `/var/backups/behgamannava` قرار دارند. در فرمان‌های زیر مسیر واقعی فایل انتخابی خود را وارد کنید.
+
 ### ۱۸.۱ restore دیتابیس
 
 ```bash
 cd /srv/behgamannava
+DB_BACKUP_FILE=/var/backups/behgamannava/database-YYYY-MM-DD-HHMMSS.dump
+test -s "$DB_BACKUP_FILE"
 docker compose --env-file .env.production -f compose.prod.yml stop app
-docker compose --env-file .env.production -f compose.prod.yml exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < backups/<DATABASE_BACKUP_FILE>.dump
+docker compose --env-file .env.production -f compose.prod.yml exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < "$DB_BACKUP_FILE"
+docker compose --env-file .env.production -f compose.prod.yml run --rm migrate
 docker compose --env-file .env.production -f compose.prod.yml up -d --wait app
+```
+
+نام `database-YYYY-MM-DD-HHMMSS.dump` را با نام واقعی backup جایگزین کنید.
+
+بعد از restore دیتابیس:
+
+```bash
+curl --fail http://127.0.0.1:3000/api/health
+docker compose --env-file .env.production -f compose.prod.yml logs --tail=100 app
 ```
 
 ### ۱۸.۲ restore uploadها
 
 ```bash
+cd /srv/behgamannava
 APP_CONTAINER=$(docker compose --env-file .env.production -f compose.prod.yml ps -q app)
 UPLOAD_VOLUME=$(docker inspect "$APP_CONTAINER" --format '{{range .Mounts}}{{if eq .Destination "/app/storage/uploads"}}{{.Name}}{{end}}{{end}}')
+test -n "$UPLOAD_VOLUME"
 docker compose --env-file .env.production -f compose.prod.yml stop app
-docker run --rm -v "$UPLOAD_VOLUME":/data -v "$PWD/backups":/backup alpine sh -c 'tar xzf /backup/<UPLOAD_BACKUP_FILE>.tar.gz -C /data'
+RESTORE_DIR=/var/backups/behgamannava
+RESTORE_FILE=uploads-YYYY-MM-DD-HHMMSS.tar.gz
+test -s "$RESTORE_DIR/$RESTORE_FILE"
+docker run --rm -v "$UPLOAD_VOLUME":/data alpine sh -c 'find /data -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +'
+docker run --rm -v "$UPLOAD_VOLUME":/data -v "$RESTORE_DIR":/backup:ro alpine sh -c "tar xzf /backup/$RESTORE_FILE -C /data"
 docker compose --env-file .env.production -f compose.prod.yml up -d --wait app
 ```
+
+نام `uploads-YYYY-MM-DD-HHMMSS.tar.gz` را با نام واقعی backup جایگزین کنید. فرمان `find` تمام uploadهای فعلی را قبل از restore حذف می‌کند؛ فقط بعد از backup و تأیید `UPLOAD_VOLUME` آن را اجرا کنید.
 
 بعد از restore، login، لیست محصولات و تصاویر را کنترل کنید.
 
@@ -903,6 +1085,34 @@ df -h
 docker system df
 ```
 
+برای جلوگیری از رشد نامحدود logهای Docker، روی سرور تازه فایل زیر را بررسی کنید:
+
+```bash
+sudo nano /etc/docker/daemon.json
+```
+
+اگر فایل تنظیمات دیگری ندارد، این محتوا را قرار دهید؛ اگر محتوا دارد، گزینه‌ها را با JSON موجود merge کنید و فایل را overwrite نکنید:
+
+```json
+{
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "3"
+  }
+}
+```
+
+اعتبارسنجی و restart داکر:
+
+```bash
+sudo dockerd --validate --config-file=/etc/docker/daemon.json
+sudo systemctl restart docker
+docker compose --env-file .env.production -f compose.prod.yml up -d --wait
+```
+
+این تنظیم برای containerهایی که بعد از آن ساخته می‌شوند اعمال می‌شود؛ deploy بعدی containerهای app و migration را recreate می‌کند.
+
 به‌روزرسانی سیستم:
 
 ```bash
@@ -911,6 +1121,20 @@ sudo apt upgrade -y
 ```
 
 هیچ‌وقت بدون backup از `docker compose down -v` یا `docker volume rm` استفاده نکنید؛ `-v` داده PostgreSQL و uploadها را حذف می‌کند.
+
+بعد از reboot سرور نیز restart policy باید db و app را برگرداند. یک بار در زمان کنترل‌شده آزمایش کنید:
+
+```bash
+sudo reboot
+```
+
+پس از اتصال مجدد:
+
+```bash
+cd /srv/behgamannava
+docker compose --env-file .env.production -f compose.prod.yml ps
+curl --fail http://127.0.0.1:3000/api/health
+```
 
 ---
 
@@ -942,6 +1166,23 @@ credential فایل `.env.production` با credential داخل volume قدیمی
 docker compose --env-file .env.production -f compose.prod.yml --profile seed run --rm seed
 ```
 
+اگر `ADMIN_USERNAME` را تغییر داده‌اید، user قبلی همچنان در دیتابیس وجود دارد و seed یک user جدید می‌سازد. برای حذف user قبلی بدون بررسی داده و دسترسی‌ها، SQL دستی اجرا نکنید.
+
+### login یا فرم تماس خطای Redis می‌دهد
+
+health دیتابیس ممکن است همچنان `200` باشد، چون health endpoint فقط PostgreSQL را بررسی می‌کند. این موارد را کنترل کنید:
+
+```bash
+docker compose --env-file .env.production -f compose.prod.yml logs --tail=200 app
+```
+
+سپس در Upstash Console مطمئن شوید database فعال است و مقادیر Standard REST URL و Standard REST Token دقیقاً در `.env.production` قرار گرفته‌اند. بعد از تغییر env، app را recreate کنید:
+
+```bash
+docker compose --env-file .env.production -f compose.prod.yml up -d --force-recreate app
+docker compose --env-file .env.production -f compose.prod.yml ps
+```
+
 ### upload انجام می‌شود ولی تصویر نمایش داده نمی‌شود
 
 ```bash
@@ -964,7 +1205,7 @@ DNS باید به IP سرور اشاره کند و پورت‌های 80 و 443 �
 ### GitHub Actions نمی‌تواند SSH بزند
 
 ```bash
-ssh -i ./github_actions_behgamannava deploy@<SERVER_IP> 'echo connected'
+ssh -i ~/.ssh/github_actions_behgamannava deploy@<SERVER_IP> 'echo connected'
 ```
 
 سپس `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, private key و known_hosts را دوباره کنترل کنید.
@@ -976,6 +1217,29 @@ Repository Variable زیر وجود ندارد یا مقدار آن دقیقاً
 ```text
 DEPLOY_ENABLED=true
 ```
+
+اگر job اجرا می‌شود ولی secretها خالی هستند، بررسی کنید secretها داخل Environment دقیقاً با نام `production` یا در Repository Secrets ساخته شده باشند. نام Secretها به حروف کوچک و بزرگ حساس نیست، اما spelling باید دقیق باشد.
+
+### build روی VPS به‌دلیل کمبود حافظه متوقف می‌شود
+
+```bash
+free -h
+df -h
+docker system df
+```
+
+برای این پروژه 4GB RAM پیشنهاد شده است. اگر VPS حافظه کمتری دارد، plan را ارتقا دهید یا یک swap محدود و مانیتورشده بسازید؛ تکیه دائمی روی swap جای RAM کافی را نمی‌گیرد.
+
+### backup زمان‌بندی‌شده اجرا نمی‌شود
+
+```bash
+crontab -l
+ls -lah /var/backups/behgamannava
+tail -n 200 /var/backups/behgamannava/backup.log
+/usr/local/bin/behgamannava-backup
+```
+
+کاربر `deploy` باید عضو group داکر باشد و اجرای دستی script بدون خطا تمام شود.
 
 ### دیسک پر شده است
 
@@ -991,6 +1255,7 @@ docker system df
 ## ۲۲. چک‌لیست نهایی موفقیت deploy
 
 - [ ] CI روی `main` سبز است.
+- [ ] E2E حداقل یک بار در محیط local/test پاس شده است.
 - [ ] `db` و `app` در Compose healthy هستند.
 - [ ] `migrate` با exit code صفر تمام شده است.
 - [ ] `https://<DOMAIN>` باز می‌شود.
@@ -1001,8 +1266,12 @@ docker system df
 - [ ] ایجاد، ویرایش و حذف خدمت کار می‌کند.
 - [ ] upload تصویر و نمایش `/uploads/...` کار می‌کند.
 - [ ] فرم تماس و پنل پیام‌ها کار می‌کنند.
+- [ ] rate limit ورود و فرم تماس با Redis production خطای اتصال ندارند.
 - [ ] backup دیتابیس ساخته و به محل دیگری منتقل شده است.
 - [ ] backup uploadها ساخته و به محل دیگری منتقل شده است.
+- [ ] restore یک backup در محیط غیرproduction آزمایش شده است.
+- [ ] cron روزانه backup و retention آن کنترل شده است.
+- [ ] بعد از reboot آزمایشی، db و app دوباره healthy شده‌اند.
 - [ ] `DEPLOY_ENABLED=true` فقط بعد از deploy دستی موفق فعال شده است.
 
 اگر تمام موارد بالا تأیید شده‌اند، استقرار کامل است.
