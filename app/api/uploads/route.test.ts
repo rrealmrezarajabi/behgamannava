@@ -61,6 +61,24 @@ describe("POST /api/uploads", () => {
     expect(saveFileMock).not.toHaveBeenCalled();
   });
 
+  it("returns and reports a safe 500 response when authentication fails", async () => {
+    const authError = new Error("session store unavailable");
+    authMock.mockRejectedValue(authError);
+
+    const response = await POST(makeRequest());
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      success: false,
+      code: "UNKNOWN_ERROR",
+      message: "خطای غیرمنتظره‌ای رخ داد",
+    });
+    expect(reportUnexpectedErrorMock).toHaveBeenCalledExactlyOnceWith(
+      authError,
+    );
+    expect(saveFileMock).not.toHaveBeenCalled();
+  });
+
   it("returns 400 VALIDATION_ERROR when no file is present", async () => {
     authMock.mockResolvedValue(AUTHENTICATED_SESSION);
 

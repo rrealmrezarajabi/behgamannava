@@ -2,8 +2,9 @@ export class AppError extends Error {
   constructor(
     message: string,
     public readonly code: string, // this line actually mean => this.code = code
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
     this.name = new.target.name;
   }
 }
@@ -39,8 +40,11 @@ export class CategoryInUseError extends AppError {
 }
 
 export class StorageError extends AppError {
-  constructor(message = "خطا در ذخیره‌سازی فایل") {
-    super(message, "STORAGE_ERROR");
+  constructor(
+    message = "خطا در ذخیره‌سازی فایل",
+    options?: ErrorOptions,
+  ) {
+    super(message, "STORAGE_ERROR", options);
   }
 }
 

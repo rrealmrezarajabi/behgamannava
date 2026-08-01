@@ -125,6 +125,7 @@ describe("local storage", () => {
     ).rejects.toMatchObject({
       code: "STORAGE_ERROR",
       message: "ذخیره‌سازی فایل ناموفق بود",
+      cause: expect.any(Error),
     });
   });
 
@@ -137,6 +138,7 @@ describe("local storage", () => {
     await expect(deleteFile("directory-key")).rejects.toMatchObject({
       code: "STORAGE_ERROR",
       message: "حذف فایل ناموفق بود",
+      cause: expect.any(Error),
     });
   });
 

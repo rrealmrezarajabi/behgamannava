@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import prisma from "@/shared/db/prisma";
+import { NotFoundError } from "@/shared/errors";
 import { createContactMessage } from "@/features/contact/server/use-cases/create-contact-message";
 import { deleteContactMessage } from "@/features/contact/server/use-cases/delete-contact-message";
 import { updateContactMessageStatus } from "@/features/contact/server/use-cases/update-contact-message-status";
@@ -110,9 +111,7 @@ describe("contact message persistence", () => {
         id: "cmissingmessage0000000000000",
         status: "READ",
       }),
-    ).rejects.toMatchObject({
-      code: "P2025",
-    });
+    ).rejects.toBeInstanceOf(NotFoundError);
     await expect(prisma.contactMessage.count()).resolves.toBe(0);
   });
 
@@ -132,9 +131,7 @@ describe("contact message persistence", () => {
 
     await expect(
       deleteContactMessage({ id: "cmissingmessage0000000000000" }),
-    ).rejects.toMatchObject({
-      code: "P2025",
-    });
+    ).rejects.toBeInstanceOf(NotFoundError);
     await expect(
       prisma.contactMessage.findUnique({ where: { id: existing.id } }),
     ).resolves.toMatchObject({

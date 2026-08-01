@@ -9,6 +9,23 @@ const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export async function POST(request: Request) {
+  try {
+    return await handleUpload(request);
+  } catch (error) {
+    reportUnexpectedError(error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        code: "UNKNOWN_ERROR",
+        message: "خطای غیرمنتظره‌ای رخ داد",
+      } satisfies UploadResponse,
+      { status: 500 },
+    );
+  }
+}
+
+async function handleUpload(request: Request) {
   const session = await auth();
 
   if (!session?.user) {

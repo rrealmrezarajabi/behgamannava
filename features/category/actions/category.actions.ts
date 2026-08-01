@@ -36,17 +36,17 @@ function revalidateCategoryPages() {
 export async function createCategoryAction(
   input: unknown,
 ): Promise<CreateCategoryActionResult> {
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
     const parsed = categorySchema.safeParse(input);
 
     if (!parsed.success) {
@@ -74,17 +74,17 @@ export async function createCategoryAction(
 export async function deleteCategoryAction(
   input: unknown,
 ): Promise<DeleteCategoryActionResult> {
-
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
     const parsed = deleteCategorySchema.safeParse(input);
 
     if (!parsed.success) {
@@ -112,17 +112,17 @@ export async function deleteCategoryAction(
 export async function updateCategoryAction(
   input: unknown,
 ): Promise<UpdateCategoryActionResult> {
-
-  const session = await auth();
-
-  if (!session?.user) {
-    return {
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "اجازه دسترسی ندارید",
-    };
-  }
   try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        code: "UNAUTHORIZED",
+        message: "اجازه دسترسی ندارید",
+      };
+    }
+
     const parsed = updateCategorySchema.safeParse(input);
 
     if (!parsed.success) {
