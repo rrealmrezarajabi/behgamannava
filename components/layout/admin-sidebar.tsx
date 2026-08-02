@@ -7,7 +7,11 @@ import { cn } from "@/lib/utils";
 import { adminNavItems } from "./admin-nav-items";
 import { LogoutButton } from "@/features/auth";
 
-export function AdminSidebar() {
+type AdminSidebarProps = {
+  onNavigate?: () => void;
+};
+
+export function AdminSidebar({ onNavigate }: AdminSidebarProps = {}) {
   const pathname = usePathname();
 
   return (
@@ -30,6 +34,7 @@ export function AdminSidebar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onNavigate}
               className={cn(
                 "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
                 isActive
@@ -47,6 +52,7 @@ export function AdminSidebar() {
       <div className="mt-auto space-y-2 border-t border-sidebar-border pt-4">
         <Link
           href="/"
+          onClick={onNavigate}
           className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           <ExternalLink className="h-4 w-4" />

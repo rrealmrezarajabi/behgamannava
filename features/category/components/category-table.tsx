@@ -21,18 +21,16 @@ export function CategoryTable({ categories }: CategoryTableProps) {
   }
 
   return (
-    <div className="rounded-md border">
-      <Table className="table-fixed">
+    <div className="rounded-md border max-lg:border-0">
+      <Table className="admin-responsive-table table-fixed">
         <colgroup>
-          <col className="w-[28%]" />
-          <col className="w-[32%]" />
-          <col className="w-[16%]" />
-          <col className="w-[24%]" />
+          <col className="w-[45%]" />
+          <col className="w-[25%]" />
+          <col className="w-[30%]" />
         </colgroup>
         <TableHeader>
           <TableRow>
             <TableHead>نام</TableHead>
-            <TableHead>نامک (slug)</TableHead>
             <TableHead className="text-center">تعداد محصولات</TableHead>
             <TableHead className="text-left">عملیات</TableHead>
           </TableRow>
@@ -40,11 +38,10 @@ export function CategoryTable({ categories }: CategoryTableProps) {
         <TableBody>
           {categories.map((category) => (
             <TableRow key={category.id}>
-              <TableCell className="font-medium">{category.name}</TableCell>
-              <TableCell className="text-muted-foreground">
-                <span dir="ltr">{category.slug}</span>
+              <TableCell data-mobile-primary className="font-medium">
+                {category.name}
               </TableCell>
-              <TableCell className="text-center">
+              <TableCell data-label="تعداد محصولات" className="text-center">
                 <Badge
                   className={
                     category._count.products > 0
@@ -55,7 +52,7 @@ export function CategoryTable({ categories }: CategoryTableProps) {
                   {category._count.products}
                 </Badge>
               </TableCell>
-              <TableCell>
+              <TableCell data-label="عملیات">
                 <div className="flex justify-end gap-2">
                   <UpdateCategoryDialog category={category} />
                   <DeleteCategoryButton id={category.id} name={category.name} />

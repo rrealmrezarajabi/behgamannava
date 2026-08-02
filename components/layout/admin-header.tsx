@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -7,9 +8,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { AdminSidebar } from "./admin-sidebar";
 
 export function AdminHeader({ username }: { username: string }) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-      <Sheet>
+    <header className="sticky top-0 z-30 flex h-18 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+      <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
         <SheetTrigger
           render={
             <Button
@@ -22,8 +25,12 @@ export function AdminHeader({ username }: { username: string }) {
         >
           <Menu className="h-5 w-5" />
         </SheetTrigger>
-        <SheetContent side="right" className="dark w-[280px] border-sidebar-border bg-sidebar p-0">
-          <AdminSidebar />
+        <SheetContent
+          side="right"
+          closeButtonClassName="left-3 right-auto"
+          className="dark w-70 border-sidebar-border bg-sidebar p-0"
+        >
+          <AdminSidebar onNavigate={() => setIsMobileMenuOpen(false)} />
         </SheetContent>
       </Sheet>
 

@@ -30,8 +30,8 @@ export function ContactMessageTable({ messages }: ContactMessageTableProps) {
   }
 
   return (
-    <div className="rounded-md border">
-      <Table className="table-fixed">
+    <div className="rounded-md border max-lg:border-0">
+      <Table className="admin-responsive-table table-fixed">
         <colgroup>
           <col className="w-[20%]" />
           <col className="w-[16%]" />
@@ -56,31 +56,37 @@ export function ContactMessageTable({ messages }: ContactMessageTableProps) {
 
             return (
               <TableRow key={message.id}>
-                <TableCell>
+                <TableCell data-mobile-primary>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{message.name}</p>
                   </div>
                 </TableCell>
-                <TableCell className="text-right text-muted-foreground">
+                <TableCell
+                  data-label="شماره تماس"
+                  className="text-right text-muted-foreground"
+                >
                   <span className="block text-right" dir="ltr">
                     {message.phone}
                   </span>
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="خلاصه پیام">
                   <p className="truncate text-muted-foreground">
                     {message.message}
                   </p>
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="وضعیت">
                   <ContactMessageStatusBadge
                     id={message.id}
                     status={message.status}
                   />
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell
+                  data-label="زمان ثبت"
+                  className="text-muted-foreground"
+                >
                   {createdAtLabel}
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="عملیات">
                   <div className="flex justify-end gap-2">
                     <ViewContactMessageDialog
                       message={message}
