@@ -22,24 +22,22 @@ export function ServiceTable({ services }: ServiceTableProps) {
   }
 
   return (
-    <div className="rounded-md border">
-      <Table className="table-fixed">
+    <div className="rounded-md border max-lg:border-0">
+      <Table className="admin-responsive-table table-fixed">
         <colgroup>
-          <col className="w-[38%]" />
-          <col className="w-[34%]" />
-          <col className="w-[28%]" />
+          <col className="w-[70%]" />
+          <col className="w-[30%]" />
         </colgroup>
         <TableHeader>
           <TableRow>
             <TableHead>خدمت</TableHead>
-            <TableHead>نامک (slug)</TableHead>
             <TableHead className="text-left">عملیات</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {services.map((service) => (
             <TableRow key={service.id}>
-              <TableCell>
+              <TableCell data-mobile-primary>
                 <div className="flex items-center gap-3">
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-muted">
                     <Image
@@ -58,10 +56,7 @@ export function ServiceTable({ services }: ServiceTableProps) {
                   </div>
                 </div>
               </TableCell>
-              <TableCell className="text-muted-foreground">
-                <span dir="ltr">{service.slug}</span>
-              </TableCell>
-              <TableCell>
+              <TableCell data-label="عملیات">
                 <div className="flex justify-end gap-2">
                   <UpdateServiceDialog service={service} />
                   <DeleteServiceButton id={service.id} title={service.title} />

@@ -29,19 +29,17 @@ export function ProductTable({
   }
 
   return (
-    <div className="rounded-md border">
-      <Table className="table-fixed">
+    <div className="rounded-md border max-lg:border-0">
+      <Table className="admin-responsive-table table-fixed">
         <colgroup>
-          <col className="w-[28%]" />
-          <col className="w-[24%]" />
-          <col className="w-[14%]" />
-          <col className="w-[14%]" />
+          <col className="w-[40%]" />
+          <col className="w-[22%]" />
+          <col className="w-[18%]" />
           <col className="w-[20%]" />
         </colgroup>
         <TableHeader>
           <TableRow>
             <TableHead>محصول</TableHead>
-            <TableHead>نامک (slug)</TableHead>
             <TableHead className="text-center">دسته‌بندی</TableHead>
             <TableHead className="text-left">قیمت</TableHead>
             <TableHead className="text-left">عملیات</TableHead>
@@ -50,7 +48,7 @@ export function ProductTable({
         <TableBody>
           {products.map((product) => (
             <TableRow key={product.id}>
-              <TableCell>
+              <TableCell data-mobile-primary>
                 <div className="flex items-center gap-3">
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-muted">
                     <Image
@@ -69,16 +67,13 @@ export function ProductTable({
                   </div>
                 </div>
               </TableCell>
-              <TableCell className="text-muted-foreground">
-                <span dir="ltr">{product.slug}</span>
-              </TableCell>
-              <TableCell className="text-center">
+              <TableCell data-label="دسته‌بندی" className="text-center">
                 <Badge variant="secondary">{product.category.name}</Badge>
               </TableCell>
-              <TableCell className="text-left" dir="ltr">
-                {priceFormatter.format(product.price)}
+              <TableCell data-label="قیمت" className="text-left">
+                <span dir="ltr">{priceFormatter.format(product.price)}</span>
               </TableCell>
-              <TableCell>
+              <TableCell data-label="عملیات">
                 <div className="flex justify-end gap-2">
                   <UpdateProductDialog
                     categories={categories}
