@@ -66,10 +66,6 @@ export function Navbar() {
               <span className="text-base font-bold leading-6 text-(--public-text-primary) transition-colors group-hover:text-(--brand-highlight) sm:text-lg">
                 بهگامان نواگستر صبا
               </span>
-
-              <span className="text-xs font-medium text-(--public-text-muted)">
-                فنی مهندسی شبکه و تجهیزات اداری
-              </span>
             </span>
           </Link>
         </motion.div>
