@@ -11,6 +11,9 @@ Built for an Iranian IT services company with a polished Persian RTL storefront,
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?style=flat-square&logo=prisma)](https://www.prisma.io/)
 [![CI](https://img.shields.io/github/actions/workflow/status/rrealmrezarajabi/behgamannava/pipeline.yml?branch=main&style=flat-square&label=CI)](https://github.com/rrealmrezarajabi/behgamannava/actions/workflows/pipeline.yml)
+[![Production](https://img.shields.io/badge/production-live-2ea44f?style=flat-square)](https://behgamannava.ir)
+
+**[Live Website](https://behgamannava.ir)** · [Architecture](#architecture) · [CI/CD Pipeline](#cicd-pipeline) · [Deployment Guide](docs/DEPLOYMENT.md)
 
 </div>
 
@@ -19,6 +22,8 @@ Built for an Iranian IT services company with a polished Persian RTL storefront,
 Behgaman Nava is a full-stack web platform developed for **Behgaman Navagostar Saba**, an IT infrastructure and office equipment company. It combines a customer-facing website with a protected content management dashboard, allowing the business team to manage products, categories, services, and customer enquiries without touching the codebase.
 
 The project is designed as more than a marketing website: it demonstrates feature-oriented architecture, server-side business logic, secure authentication, real database integration, structured error handling, observability, multi-layer automated testing, and containerized production deployment.
+
+The application is live at **[behgamannava.ir](https://behgamannava.ir)**. This is the production deployment of the repository—not a static preview—with persistent PostgreSQL data and uploaded media, automated database migrations, HTTPS, runtime health checks, rate limiting, and error monitoring.
 
 ## Product Preview
 
@@ -63,7 +68,7 @@ The protected dark-themed dashboard provides business metrics, charts, unread-me
 - Centralized error mapping with production monitoring through Sentry
 - Unit, API, integration, and browser-based end-to-end test suites
 - Multi-stage Docker image, health checks, persistent volumes, and automated migrations
-- GitHub Actions pipeline for linting, testing, production builds, and VPS deployment
+- Quality-gated GitHub Actions pipeline for linting, testing, production builds, and zero-touch VPS deployment
 
 ## Architecture
 
@@ -102,6 +107,33 @@ This structure keeps UI concerns separate from application rules and persistence
 | Infrastructure | Docker, Docker Compose, GitHub Actions |
 | Reliability | Sentry, Upstash Redis, health checks, structured error handling |
 | Testing | Vitest, Playwright, real PostgreSQL integration tests |
+
+## CI/CD Pipeline
+
+The repository includes a production CI/CD workflow in [`.github/workflows/pipeline.yml`](.github/workflows/pipeline.yml). Every pull request and push to `main` passes through the same reproducible quality gate before it can reach production:
+
+```text
+Pull request / push to main
+             │
+             ▼
+ npm ci → Prisma generate → ESLint
+             │
+             ▼
+ Unit & API tests → PostgreSQL integration tests
+             │
+             ▼
+      Optimized Next.js build
+             │
+             ▼  main only, after all checks pass
+ SSH deploy to VPS → Docker Compose rebuild
+             │
+             ▼
+ Database migration → container health checks → HTTP smoke test
+```
+
+The deployment job is protected by the GitHub `production` environment and repository secrets. It uses a dedicated SSH identity and verified `known_hosts`, performs a fast-forward-only update on the server, rebuilds the multi-stage images, waits for PostgreSQL and the application to become healthy, and finally verifies `/api/health`. GitHub Actions concurrency also cancels superseded runs, preventing stale commits from being deployed after newer ones.
+
+Browser-based Playwright scenarios remain available as a separate local/pre-release suite because they require an isolated seeded environment; the CI quality gate itself runs deterministic unit, API, and real-database integration tests plus the production build.
 
 ## Getting Started
 
@@ -205,7 +237,9 @@ Integration and local E2E suites use the isolated `postgres_test` service on por
 
 ## Production Deployment
 
-The production setup uses a multi-stage, non-root Docker image and Docker Compose services for PostgreSQL, migrations, seeding, and the Next.js application. It includes persistent database and upload volumes, container health checks, a standalone Next.js build, and an optional GitHub Actions deployment job.
+The production application is available at **[https://behgamannava.ir](https://behgamannava.ir)**. It runs on a VPS behind an HTTPS reverse proxy, with a multi-stage, non-root Docker image and Docker Compose services for PostgreSQL, migrations, seeding, and Next.js. The setup includes persistent database and upload volumes, service dependency health checks, an optimized standalone build, and an automated GitHub Actions deployment job.
+
+Production releases are intentionally ordered: PostgreSQL must become healthy, migrations must complete successfully, and only then may the application start. A failed quality check, build, migration, container health check, or final HTTP smoke test stops the pipeline instead of reporting a successful deployment.
 
 ```bash
 docker compose --env-file .env.production -f compose.prod.yml up -d --build --wait
