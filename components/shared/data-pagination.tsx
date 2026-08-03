@@ -91,16 +91,19 @@ export function DataPagination({
     >
       <PaginationContent dir="rtl" className="flex-wrap justify-center gap-1">
         <PaginationItem>
-          <PaginationPrevious
+          <PaginationNext
             href={
-              page > 1
-                ? buildPageHref(pathname, query, page - 1)
+              page < totalPages
+                ? buildPageHref(pathname, query, page + 1)
                 : undefined
             }
-            text="قبلی"
-            aria-disabled={page <= 1}
-            tabIndex={page <= 1 ? -1 : undefined}
-            className={cn(inactiveClassName, page <= 1 && disabledClassName)}
+            text="بعدی"
+            aria-disabled={page >= totalPages}
+            tabIndex={page >= totalPages ? -1 : undefined}
+            className={cn(
+              inactiveClassName,
+              page >= totalPages && disabledClassName,
+            )}
           />
         </PaginationItem>
 
@@ -134,19 +137,16 @@ export function DataPagination({
         })}
 
         <PaginationItem>
-          <PaginationNext
+          <PaginationPrevious
             href={
-              page < totalPages
-                ? buildPageHref(pathname, query, page + 1)
+              page > 1
+                ? buildPageHref(pathname, query, page - 1)
                 : undefined
             }
-            text="بعدی"
-            aria-disabled={page >= totalPages}
-            tabIndex={page >= totalPages ? -1 : undefined}
-            className={cn(
-              inactiveClassName,
-              page >= totalPages && disabledClassName,
-            )}
+            text="قبلی"
+            aria-disabled={page <= 1}
+            tabIndex={page <= 1 ? -1 : undefined}
+            className={cn(inactiveClassName, page <= 1 && disabledClassName)}
           />
         </PaginationItem>
       </PaginationContent>
