@@ -1,3 +1,4 @@
+import { DataPagination } from "@/components/shared/data-pagination";
 import {
   getServicesAdmin,
   ServiceCreateDialog,
@@ -41,4 +42,3 @@ export default async function AdminServicesPage({
     </div>
   );
 }
-import { DataPagination } from "@/components/shared/data-pagination";

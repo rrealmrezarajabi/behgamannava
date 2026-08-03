@@ -42,4 +42,3 @@ export default async function AdminCategoriesPage({
     </div>
   );
 }
-import { DataPagination } from "@/components/shared/data-pagination";
