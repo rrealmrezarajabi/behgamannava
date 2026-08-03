@@ -72,6 +72,7 @@ export function DataPagination({
 
   const isPublic = appearance === "public";
   const pageItems = getPageItems(page, totalPages);
+  const rtlPageItems = [...pageItems].reverse();
   const inactiveClassName = isPublic
     ? "border-transparent text-(--public-text-secondary) hover:border-(--public-border-strong) hover:bg-(--public-surface-hover) hover:text-(--public-text-primary)"
     : undefined;
@@ -107,7 +108,7 @@ export function DataPagination({
           />
         </PaginationItem>
 
-        {pageItems.map((item) => {
+        {rtlPageItems.map((item) => {
           if (typeof item !== "number") {
             return (
               <PaginationItem key={item}>
