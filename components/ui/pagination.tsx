@@ -74,8 +74,8 @@ function PaginationPrevious({
       className={cn("pl-1.5!", className)}
       {...props}
     >
-      <ChevronRightIcon data-icon="inline-start" />
       <span className="hidden sm:block">{text}</span>
+      <ChevronRightIcon data-icon="inline-end" />
     </PaginationLink>
   )
 }
@@ -92,8 +92,8 @@ function PaginationNext({
       className={cn("pr-1.5!", className)}
       {...props}
     >
+      <ChevronLeftIcon data-icon="inline-start" />
       <span className="hidden sm:block">{text}</span>
-      <ChevronLeftIcon data-icon="inline-end" />
     </PaginationLink>
   )
 }
