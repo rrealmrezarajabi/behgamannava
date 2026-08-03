@@ -4,13 +4,21 @@ import { unstable_cache } from "next/cache";
 import type { Prisma } from "@/app/generated/prisma/client";
 import type { ProductTableRow } from "@/features/product/types";
 import prisma from "@/shared/db/prisma";
+import { createPaginationMeta } from "@/shared/pagination";
 import { getPublicUrl } from "@/shared/storage/local-storage";
+import type {
+  PaginatedResult,
+  PaginationParams,
+} from "@/shared/types/pagination";
+
+type GetProductsParams = PaginationParams & {
+  categorySlug?: string;
+  searchQuery?: string;
+};
 
 export const getProducts = unstable_cache(
-  async (
-    categorySlug?: string,
-    searchQuery?: string,
-  ): Promise<ProductTableRow[]> => {
+  async (params: GetProductsParams): Promise<PaginatedResult<ProductTableRow>> => {
+    const { categorySlug, searchQuery, page, pageSize } = params;
     const normalizedSearchQuery = searchQuery?.trim();
     const filters: Prisma.ProductWhereInput[] = [];
 
@@ -31,8 +39,17 @@ export const getProducts = unstable_cache(
       });
     }
 
+    const where = filters.length > 0 ? { AND: filters } : undefined;
+    const total = await prisma.product.count({ where });
+    const { skip, ...pagination } = createPaginationMeta(
+      total,
+      page,
+      pageSize,
+    );
     const products = await prisma.product.findMany({
-      where: filters.length > 0 ? { AND: filters } : undefined,
+      where,
+      skip,
+      take: pageSize,
       select: {
         id: true,
         title: true,
@@ -49,13 +66,16 @@ export const getProducts = unstable_cache(
           },
         },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     });
 
-    return products.map((product) => ({
-      ...product,
-      imageUrl: getPublicUrl(product.imageKey),
-    }));
+    return {
+      ...pagination,
+      items: products.map((product) => ({
+        ...product,
+        imageUrl: getPublicUrl(product.imageKey),
+      })),
+    };
   },
   ["products-list"],
   { tags: ["products"], revalidate: 300 },

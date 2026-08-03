@@ -2,10 +2,25 @@ import "server-only";
 
 import type { ServiceTableRow } from "@/features/service/types";
 import prisma from "@/shared/db/prisma";
+import { createPaginationMeta } from "@/shared/pagination";
 import { getPublicUrl } from "@/shared/storage/local-storage";
+import type {
+  PaginatedResult,
+  PaginationParams,
+} from "@/shared/types/pagination";
 
-export async function getServicesAdmin(): Promise<ServiceTableRow[]> {
+export async function getServicesAdmin(
+  params: PaginationParams,
+): Promise<PaginatedResult<ServiceTableRow>> {
+  const total = await prisma.service.count();
+  const { skip, ...pagination } = createPaginationMeta(
+    total,
+    params.page,
+    params.pageSize,
+  );
   const services = await prisma.service.findMany({
+    skip,
+    take: params.pageSize,
     select: {
       id: true,
       title: true,
@@ -14,11 +29,14 @@ export async function getServicesAdmin(): Promise<ServiceTableRow[]> {
       imageKey: true,
       createdAt: true,
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
 
-  return services.map((service) => ({
-    ...service,
-    imageUrl: getPublicUrl(service.imageKey),
-  }));
+  return {
+    ...pagination,
+    items: services.map((service) => ({
+      ...service,
+      imageUrl: getPublicUrl(service.imageKey),
+    })),
+  };
 }

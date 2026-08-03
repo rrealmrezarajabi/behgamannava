@@ -27,6 +27,8 @@ model Category {
   products  Product[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@index([createdAt, id])
 }
 
 model Product {
@@ -41,7 +43,8 @@ model Product {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  @@index([categoryId])
+  @@index([createdAt, id])
+  @@index([categoryId, createdAt, id])
 }
 
 
@@ -54,6 +57,7 @@ model Service {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  @@index([createdAt, id])
 }
 
 model ContactMessage {
@@ -66,7 +70,7 @@ model ContactMessage {
   updatedAt DateTime      @updatedAt
 
   @@index([status])
-  @@index([createdAt])
+  @@index([createdAt, id])
 }
 
 enum MessageStatus {

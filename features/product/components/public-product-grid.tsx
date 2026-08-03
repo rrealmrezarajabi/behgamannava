@@ -22,6 +22,7 @@ type PublicProductGridProps = {
   showViewAll?: boolean;
   sidebar?: ReactNode;
   toolbar?: ReactNode;
+  pagination?: ReactNode;
   emptyTitle?: string;
   emptyDescription?: string;
 };
@@ -34,6 +35,7 @@ export function PublicProductGrid({
   showViewAll = false,
   sidebar,
   toolbar,
+  pagination,
   emptyTitle = "هنوز محصولی ثبت نشده است",
   emptyDescription = "پس از ثبت محصول، اطلاعات آن در این بخش نمایش داده می‌شود.",
 }: PublicProductGridProps) {
@@ -191,6 +193,10 @@ export function PublicProductGrid({
             </motion.div>
           )}
         </div>
+
+        {pagination ? (
+          <div className={cn("mt-10", sidebar && "lg:ms-[264px]")}>{pagination}</div>
+        ) : null}
       </div>
     </section>
   );

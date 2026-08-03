@@ -369,15 +369,62 @@ describe("product persistence and image lifecycle", () => {
       },
     });
 
-    const allProducts = await getProducts();
-    const networkProducts = await getProducts("network");
-    const missingProducts = await getProducts("missing-category");
-    const publicSearchProducts = await getProducts(undefined, "office");
-    const combinedFilters = await getProducts("network", "office");
-    const adminProducts = await getProductsAdmin();
-    const adminTitleSearchProducts = await getProductsAdmin("office");
-    const adminSlugSearchProducts = await getProductsAdmin("network-product");
-    const adminCategorySearchProducts = await getProductsAdmin("اداری");
+    const allProducts = (
+      await getProducts({ page: 1, pageSize: 10 })
+    ).items;
+    const networkProducts = (
+      await getProducts({
+        categorySlug: "network",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
+    const missingProducts = (
+      await getProducts({
+        categorySlug: "missing-category",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
+    const publicSearchProducts = (
+      await getProducts({
+        searchQuery: "office",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
+    const combinedFilters = (
+      await getProducts({
+        categorySlug: "network",
+        searchQuery: "office",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
+    const adminProducts = (
+      await getProductsAdmin({ page: 1, pageSize: 10 })
+    ).items;
+    const adminTitleSearchProducts = (
+      await getProductsAdmin({
+        searchQuery: "office",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
+    const adminSlugSearchProducts = (
+      await getProductsAdmin({
+        searchQuery: "network-product",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
+    const adminCategorySearchProducts = (
+      await getProductsAdmin({
+        searchQuery: "اداری",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
 
     expect(allProducts.map((product) => product.id)).toEqual([
       newer.id,
@@ -422,11 +469,26 @@ describe("product persistence and image lifecycle", () => {
       },
     });
 
-    await expect(getProducts(undefined, "فقط در توضیحات")).resolves.toEqual([]);
-    await expect(getProducts(undefined, "router")).resolves.toEqual([
-      expect.objectContaining({
-        id: product.id,
+    await expect(
+      getProducts({
+        searchQuery: "فقط در توضیحات",
+        page: 1,
+        pageSize: 10,
       }),
-    ]);
+    ).resolves.toMatchObject({ items: [], total: 0 });
+    await expect(
+      getProducts({
+        searchQuery: "router",
+        page: 1,
+        pageSize: 10,
+      }),
+    ).resolves.toMatchObject({
+      items: [
+        expect.objectContaining({
+          id: product.id,
+        }),
+      ],
+      total: 1,
+    });
   });
 });

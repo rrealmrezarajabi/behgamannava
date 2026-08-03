@@ -167,7 +167,11 @@ describe("category persistence", () => {
       },
     });
 
-    const categories = await getCategoriesAdmin();
+    const categoryPage = await getCategoriesAdmin({
+      page: 1,
+      pageSize: 10,
+    });
+    const categories = categoryPage.items;
 
     expect(categories.map((category) => category.id)).toEqual([
       newer.id,

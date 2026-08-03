@@ -1,14 +1,17 @@
 import { DebouncedSearch } from "@/components/shared/debounced-search";
-import { getCategoriesAdmin } from "@/features/category";
+import { DataPagination } from "@/components/shared/data-pagination";
+import { getCategoryOptions } from "@/features/category";
 import {
   getProductsAdmin,
   ProductCreateDialog,
   ProductTable,
 } from "@/features/product";
+import { ADMIN_PAGE_SIZE, parsePageParam } from "@/shared/pagination";
 
 type AdminProductsPageProps = {
   searchParams?: Promise<{
     q?: string | string[];
+    page?: string | string[];
   }>;
 };
 
@@ -23,9 +26,14 @@ export default async function AdminProductsPage({
 }: AdminProductsPageProps) {
   const params = await searchParams;
   const searchQuery = getSearchQuery(params?.q);
-  const [categories, products] = await Promise.all([
-    getCategoriesAdmin(),
-    getProductsAdmin(searchQuery),
+  const requestedPage = parsePageParam(params?.page);
+  const [categories, productPage] = await Promise.all([
+    getCategoryOptions(),
+    getProductsAdmin({
+      searchQuery,
+      page: requestedPage,
+      pageSize: ADMIN_PAGE_SIZE,
+    }),
   ]);
 
   return (
@@ -53,19 +61,26 @@ export default async function AdminProductsPage({
           aria-live="polite"
         >
           {searchQuery
-            ? `${numberFormatter.format(products.length)} نتیجه برای «${searchQuery}»`
-            : `${numberFormatter.format(products.length)} محصول`}
+            ? `${numberFormatter.format(productPage.total)} نتیجه برای «${searchQuery}»`
+            : `${numberFormatter.format(productPage.total)} محصول`}
         </p>
       </div>
 
       <ProductTable
         categories={categories}
-        products={products}
+        products={productPage.items}
         emptyMessage={
           searchQuery
             ? "محصولی مطابق جست‌وجوی شما پیدا نشد."
             : undefined
         }
+      />
+
+      <DataPagination
+        pathname="/admin/products"
+        query={{ q: searchQuery }}
+        page={productPage.page}
+        totalPages={productPage.totalPages}
       />
     </div>
   );

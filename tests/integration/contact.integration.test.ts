@@ -42,7 +42,15 @@ describe("contact message persistence", () => {
   });
 
   it("returns an empty list when no messages exist", async () => {
-    await expect(getContactMessagesAdmin()).resolves.toEqual([]);
+    await expect(
+      getContactMessagesAdmin({ page: 1, pageSize: 10 }),
+    ).resolves.toMatchObject({
+      items: [],
+      total: 0,
+      totalPages: 0,
+      page: 1,
+      pageSize: 10,
+    });
   });
 
   it("returns the newest messages first with only the admin projection", async () => {
@@ -66,7 +74,11 @@ describe("contact message persistence", () => {
       },
     });
 
-    const messages = await getContactMessagesAdmin();
+    const messagePage = await getContactMessagesAdmin({
+      page: 1,
+      pageSize: 10,
+    });
+    const messages = messagePage.items;
 
     expect(messages.map((message) => message.id)).toEqual([
       newer.id,
