@@ -312,7 +312,11 @@ describe("service persistence and image lifecycle", () => {
     });
 
     const publicServices = await getServices();
-    const adminServices = await getServicesAdmin();
+    const adminServicePage = await getServicesAdmin({
+      page: 1,
+      pageSize: 10,
+    });
+    const adminServices = adminServicePage.items;
 
     expect(publicServices.map((service) => service.id)).toEqual([
       newer.id,

@@ -84,6 +84,8 @@ export function DebouncedSearch({
         params.delete(queryParam);
       }
 
+      params.delete("page");
+
       const queryString = params.toString();
       const href = queryString ? `${pathname}?${queryString}` : pathname;
 

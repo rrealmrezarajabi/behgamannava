@@ -3,9 +3,20 @@ import {
   ServiceCreateDialog,
   ServiceTable,
 } from "@/features/service";
+import { ADMIN_PAGE_SIZE, parsePageParam } from "@/shared/pagination";
 
-export default async function AdminServicesPage() {
-  const services = await getServicesAdmin();
+type AdminServicesPageProps = {
+  searchParams?: Promise<{ page?: string | string[] }>;
+};
+
+export default async function AdminServicesPage({
+  searchParams,
+}: AdminServicesPageProps) {
+  const params = await searchParams;
+  const servicePage = await getServicesAdmin({
+    page: parsePageParam(params?.page),
+    pageSize: ADMIN_PAGE_SIZE,
+  });
 
   return (
     <div className="space-y-6">
@@ -20,7 +31,14 @@ export default async function AdminServicesPage() {
         <ServiceCreateDialog />
       </div>
 
-      <ServiceTable services={services} />
+      <ServiceTable services={servicePage.items} />
+
+      <DataPagination
+        pathname="/admin/services"
+        page={servicePage.page}
+        totalPages={servicePage.totalPages}
+      />
     </div>
   );
 }
+import { DataPagination } from "@/components/shared/data-pagination";

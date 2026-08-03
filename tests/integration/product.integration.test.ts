@@ -374,10 +374,30 @@ describe("product persistence and image lifecycle", () => {
     const missingProducts = await getProducts("missing-category");
     const publicSearchProducts = await getProducts(undefined, "office");
     const combinedFilters = await getProducts("network", "office");
-    const adminProducts = await getProductsAdmin();
-    const adminTitleSearchProducts = await getProductsAdmin("office");
-    const adminSlugSearchProducts = await getProductsAdmin("network-product");
-    const adminCategorySearchProducts = await getProductsAdmin("اداری");
+    const adminProducts = (
+      await getProductsAdmin({ page: 1, pageSize: 10 })
+    ).items;
+    const adminTitleSearchProducts = (
+      await getProductsAdmin({
+        searchQuery: "office",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
+    const adminSlugSearchProducts = (
+      await getProductsAdmin({
+        searchQuery: "network-product",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
+    const adminCategorySearchProducts = (
+      await getProductsAdmin({
+        searchQuery: "اداری",
+        page: 1,
+        pageSize: 10,
+      })
+    ).items;
 
     expect(allProducts.map((product) => product.id)).toEqual([
       newer.id,

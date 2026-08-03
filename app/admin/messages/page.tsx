@@ -1,7 +1,19 @@
+import { DataPagination } from "@/components/shared/data-pagination";
 import { ContactMessageTable, getContactMessagesAdmin } from "@/features/contact";
+import { ADMIN_PAGE_SIZE, parsePageParam } from "@/shared/pagination";
 
-export default async function AdminMessagesPage() {
-  const messages = await getContactMessagesAdmin();
+type AdminMessagesPageProps = {
+  searchParams?: Promise<{ page?: string | string[] }>;
+};
+
+export default async function AdminMessagesPage({
+  searchParams,
+}: AdminMessagesPageProps) {
+  const params = await searchParams;
+  const messagePage = await getContactMessagesAdmin({
+    page: parsePageParam(params?.page),
+    pageSize: ADMIN_PAGE_SIZE,
+  });
 
   return (
     <div className="space-y-6">
@@ -12,7 +24,13 @@ export default async function AdminMessagesPage() {
         </p>
       </div>
 
-      <ContactMessageTable messages={messages} />
+      <ContactMessageTable messages={messagePage.items} />
+
+      <DataPagination
+        pathname="/admin/messages"
+        page={messagePage.page}
+        totalPages={messagePage.totalPages}
+      />
     </div>
   );
 }
