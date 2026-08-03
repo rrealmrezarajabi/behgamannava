@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 
 import { PublicPageHero } from "@/components/layout/public-page-hero";
 import { DebouncedSearch } from "@/components/shared/debounced-search";
+import { DataPagination } from "@/components/shared/data-pagination";
 import { getCategories } from "@/features/category";
 import {
   ProductCategoryFilter,
   PublicProductGrid,
   getProducts,
 } from "@/features/product";
+import {
+  parsePageParam,
+  PUBLIC_PRODUCTS_PAGE_SIZE,
+} from "@/shared/pagination";
 
 export const metadata: Metadata = {
   title: "محصولات شبکه و فناوری اطلاعات | بهگامان نواگستر صبا",
@@ -19,6 +24,7 @@ type ProductsPageProps = {
   searchParams?: Promise<{
     category?: string | string[];
     q?: string | string[];
+    page?: string | string[];
   }>;
 };
 
@@ -34,8 +40,14 @@ export default async function ProductsPage({
   const params = await searchParams;
   const selectedCategorySlug = getSearchParamValue(params?.category);
   const searchQuery = getSearchParamValue(params?.q);
-  const [products, categories] = await Promise.all([
-    getProducts(selectedCategorySlug, searchQuery),
+  const requestedPage = parsePageParam(params?.page);
+  const [productPage, categories] = await Promise.all([
+    getProducts({
+      categorySlug: selectedCategorySlug,
+      searchQuery,
+      page: requestedPage,
+      pageSize: PUBLIC_PRODUCTS_PAGE_SIZE,
+    }),
     getCategories(),
   ]);
   const emptyTitle = searchQuery
@@ -54,7 +66,7 @@ export default async function ProductsPage({
       />
 
       <PublicProductGrid
-        products={products}
+        products={productPage.items}
         toolbar={
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <DebouncedSearch
@@ -69,8 +81,8 @@ export default async function ProductsPage({
               aria-live="polite"
             >
               {searchQuery
-                ? `${numberFormatter.format(products.length)} نتیجه برای «${searchQuery}»`
-                : `${numberFormatter.format(products.length)} محصول`}
+                ? `${numberFormatter.format(productPage.total)} نتیجه برای «${searchQuery}»`
+                : `${numberFormatter.format(productPage.total)} محصول`}
             </p>
           </div>
         }
@@ -88,6 +100,18 @@ export default async function ProductsPage({
           searchQuery
             ? "عبارت دیگری را امتحان کنید یا فیلتر دسته‌بندی را تغییر دهید."
             : "پس از ثبت محصول، اطلاعات آن در این بخش نمایش داده می‌شود."
+        }
+        pagination={
+          <DataPagination
+            pathname="/products"
+            query={{
+              category: selectedCategorySlug,
+              q: searchQuery,
+            }}
+            page={productPage.page}
+            totalPages={productPage.totalPages}
+            appearance="public"
+          />
         }
       />
     </>
