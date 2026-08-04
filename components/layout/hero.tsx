@@ -25,7 +25,7 @@ export function Hero() {
     <section className="relative isolate overflow-hidden bg-(--public-bg)">
       <div
         aria-hidden="true"
-        className="absolute -top-56 left-[44%] h-112 w-md rounded-full bg-(--brand-primary) opacity-12 blur-3xl max-lg:hidden"
+        className="absolute -top-56 left-[44%] h-112 w-md rounded-full bg-[radial-gradient(circle,var(--brand-primary)_0%,transparent_70%)] opacity-12 max-lg:hidden"
       />
 
       <div
@@ -99,13 +99,13 @@ export function Hero() {
           animate="visible"
           variants={landingHeroImage}
         >
-          <div className="absolute -inset-4 -z-10 rounded-[32px] bg-(--brand-primary) opacity-16 blur-3xl" />
+          <div className="absolute -inset-4 -z-10 rounded-[32px] bg-[radial-gradient(ellipse,var(--brand-primary)_0%,transparent_72%)] opacity-16" />
           <div className="relative aspect-4/3 overflow-hidden rounded-3xl border border-(--public-border-strong) bg-(--public-surface)">
             <Image
               src="/hero-1.png"
               alt="کارشناس در حال نصب و پیکربندی تجهیزات شبکه"
               fill
-              className="object-cover object-center saturate-[0.82] filter-[hue-rotate(18deg)_saturate(.82)_contrast(1.04)]"
+              className="object-cover object-center"
               priority
               sizes="(min-width: 1024px) 54vw, 100vw"
             />
@@ -152,23 +152,6 @@ export function Hero() {
           >
             <circle cx="1" cy="1" r="1" fill="#a78bfa" opacity="0.32" />
           </pattern>
-          <filter
-            id="hero-dot-soft-glow"
-            x="-12%"
-            y="-20%"
-            width="124%"
-            height="140%"
-          >
-            <feGaussianBlur
-              in="SourceGraphic"
-              stdDeviation="2.8"
-              result="blur"
-            />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
           <linearGradient
             id="hero-dot-mask-gradient"
             x1="0"
@@ -191,10 +174,7 @@ export function Hero() {
           </mask>
         </defs>
 
-        <g
-          mask="url(#hero-dot-vertical-fade)"
-          filter="url(#hero-dot-soft-glow)"
-        >
+        <g mask="url(#hero-dot-vertical-fade)">
           <path
             d="M1440 58C1285 28 1180 118 1015 88C850 58 760 160 590 136C410 112 300 224 0 252V360H1440Z"
             fill="url(#hero-dot-pattern-primary)"

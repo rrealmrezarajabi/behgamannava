@@ -45,11 +45,10 @@ export const landingHeroItem: Variants = {
 };
 
 export const landingHeroImage: Variants = {
-  hidden: { opacity: 0, scale: 1.05 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    scale: 1,
-    transition: { duration: 1.2, ease: smoothEase },
+    transition: { duration: 0.65, ease: smoothEase },
   },
 };
 
