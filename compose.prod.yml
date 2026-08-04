@@ -16,7 +16,7 @@ services:
       start_period: 10s
 
   migrate:
-    image: behgamannava:migrator
+    image: ${MIGRATOR_IMAGE:-behgamannava:migrator}
     build:
       context: .
       target: migrator
@@ -28,7 +28,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:?POSTGRES_DB is required}
 
   seed:
-    image: behgamannava:migrator
+    image: ${MIGRATOR_IMAGE:-behgamannava:migrator}
     build:
       context: .
       target: migrator
@@ -46,7 +46,7 @@ services:
     command: ["npx", "prisma", "db", "seed"]
 
   app:
-    image: behgamannava:app
+    image: ${APP_IMAGE:-behgamannava:app}
     build:
       context: .
       target: runner

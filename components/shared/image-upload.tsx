@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useId,
   useRef,
   useState,
@@ -45,18 +44,7 @@ export function ImageUpload({
   const [isUploading, setIsUploading] = useState(false);
   const describedBy = error ? `${helpId} ${errorId}` : helpId;
 
-  useEffect(() => {
-    const previewUrl = value?.previewUrl;
-
-    return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
-    };
-  }, [value?.previewUrl]);
-
   async function uploadFile(file: File): Promise<ImageUploadValue | null> {
-    const previewUrl = URL.createObjectURL(file);
     const formData = new FormData();
     formData.append("file", file);
 
@@ -71,17 +59,15 @@ export function ImageUpload({
 
       if (!result.success) {
         toast.error(result.message);
-        URL.revokeObjectURL(previewUrl);
         return null;
       }
 
       return {
         imageKey: result.data.imageKey,
-        previewUrl,
+        previewUrl: `/uploads/${encodeURIComponent(result.data.imageKey)}`,
       };
     } catch {
       toast.error("آپلود تصویر ناموفق بود");
-      URL.revokeObjectURL(previewUrl);
       return null;
     } finally {
       setIsUploading(false);
@@ -98,10 +84,6 @@ export function ImageUpload({
     const uploaded = await uploadFile(file);
 
     if (uploaded) {
-      if (value?.previewUrl) {
-        URL.revokeObjectURL(value.previewUrl);
-      }
-
       onChange(uploaded);
     }
 
@@ -109,10 +91,6 @@ export function ImageUpload({
   }
 
   function handleRemove() {
-    if (value?.previewUrl) {
-      URL.revokeObjectURL(value.previewUrl);
-    }
-
     onChange(null);
   }
 
@@ -141,7 +119,6 @@ export function ImageUpload({
               src={value.previewUrl}
               alt={`پیش‌نمایش تصویر ${imageLabel}`}
               fill
-              unoptimized
               sizes="(max-width: 640px) 100vw, 576px"
               className="object-cover"
             />
@@ -181,7 +158,7 @@ export function ImageUpload({
 
       <div className="flex items-center justify-between gap-2">
         <p id={helpId} className="text-xs text-muted-foreground">
-          PNG، JPG یا WEBP تا ۵MB
+          PNG، JPG یا WEBP تا ۵MB؛ خروجی بهینه و کم‌حجم می‌شود
         </p>
         <Button
           type="button"

@@ -702,9 +702,11 @@ Caddy وقتی دامنه به سرور اشاره کند و پورت‌های 8
 
 Workflow پروژه در `.github/workflows/pipeline.yml` قرار دارد:
 
-- Pull Request: lint، unit test، integration test و build
-- push به `main`: همان CI و در صورت فعال‌بودن deploy، انتشار روی VPS
+- Pull Request: lint، unit test، integration test، build و ساخت هر دو image داکر
+- push به `main`: همان CI، ساخت artifact شامل imageهای نهایی و در صورت فعال‌بودن deploy، انتقال آن به VPS
 - deploy فقط وقتی `DEPLOY_ENABLED=true` باشد
+
+هیچ dependency یا application imageای در deploy خودکار روی VPS ساخته نمی‌شود. GitHub Actions imageهای `app` و `migrator` را می‌سازد و cache می‌کند، artifact فشرده را با SSH می‌فرستد و VPS فقط `docker load` و `docker compose up --no-build` اجرا می‌کند. بنابراین اجرای `npm ci` یا `next build` در log مربوط به job انتشار نشانهٔ استفاده از workflow قدیمی است.
 
 ### ۱۴.۱ ساخت SSH key مخصوص GitHub Actions
 
@@ -786,7 +788,7 @@ cat ~/.ssh/github_actions_behgamannava
 Repository → Settings → Secrets and variables → Actions → Secrets
 ```
 
-نبودن آن نباید مانع اجرای برنامه شود؛ فقط upload شدن source mapهای Sentry در build مربوط به CI انجام نمی‌شود. runtime Sentry با DSN موجود در پروژه همچنان فعال است. توجه کنید image نهایی دوباره روی VPS build می‌شود؛ برای تطبیق تضمین‌شده source map با همان artifact باید در آینده image یک‌بار در CI ساخته و از registry روی سرور pull شود. این موضوع blocker deploy فعلی نیست، ولی هنگام عیب‌یابی stack traceهای minifyشده باید در نظر گرفته شود.
+نبودن آن نباید مانع اجرای برنامه شود؛ فقط upload شدن source mapهای Sentry در build مربوط به CI انجام نمی‌شود. runtime Sentry با DSN موجود در پروژه همچنان فعال است. image نهایی نیز در همان pipeline روی GitHub ساخته می‌شود و همان artifact بدون build مجدد به VPS می‌رسد؛ بنابراین کد deployشده با artifact بررسی‌شده در CI یکسان است.
 
 ### ۱۴.۵ فعال‌کردن deploy
 
@@ -805,7 +807,7 @@ Value: true
 
 حالا از GitHub وارد `Actions` شوید، workflow با نام `CI and deploy` را انتخاب و `Run workflow` را روی branch `main` اجرا کنید.
 
-در صورت موفقیت، jobهای `Lint, test, and build` و `Deploy main to production` سبز می‌شوند. راهنمای رسمی Environmentها: [GitHub deployment environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
+در صورت موفقیت، jobهای `Lint, test, and build`، `Build deployment images` و `Deploy main to production` سبز می‌شوند. راهنمای رسمی Environmentها: [GitHub deployment environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
 بعد از اولین اجرای موفق، در سرور بررسی کنید commit واقعاً همان commit مورد انتظار است:
 
@@ -1220,7 +1222,11 @@ DEPLOY_ENABLED=true
 
 اگر job اجرا می‌شود ولی secretها خالی هستند، بررسی کنید secretها داخل Environment دقیقاً با نام `production` یا در Repository Secrets ساخته شده باشند. نام Secretها به حروف کوچک و بزرگ حساس نیست، اما spelling باید دقیق باشد.
 
-### build روی VPS به‌دلیل کمبود حافظه متوقف می‌شود
+### هنگام deploy روی VPS عبارت `npm ci` یا `next build` دیده می‌شود
+
+workflow فعلی نباید هیچ buildای روی VPS انجام دهد. ابتدا مطمئن شوید branch `main` شامل آخرین `.github/workflows/pipeline.yml` است و job جدید `Build deployment images` اجرا شده است. job انتشار باید artifact را منتقل کند و سپس فقط `docker load` و `docker compose up --no-build` را اجرا کند.
+
+اگر VPS از قبل تحت فشار بوده است، وضعیت فعلی را بررسی کنید:
 
 ```bash
 free -h
