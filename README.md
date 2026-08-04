@@ -122,16 +122,16 @@ Pull request / push to main
  Unit & API tests → PostgreSQL integration tests
              │
              ▼
-      Optimized Next.js build
+ Optimized Next.js build → Docker images built on GitHub
              │
              ▼  main only, after all checks pass
- SSH deploy to VPS → Docker Compose rebuild
+ Verified image artifact transferred to VPS over SSH
              │
              ▼
- Database migration → container health checks → HTTP smoke test
+ Docker load (no VPS build) → migration → health checks → HTTP smoke test
 ```
 
-The deployment job is protected by the GitHub `production` environment and repository secrets. It uses a dedicated SSH identity and verified `known_hosts`, performs a fast-forward-only update on the server, rebuilds the multi-stage images, waits for PostgreSQL and the application to become healthy, and finally verifies `/api/health`. GitHub Actions concurrency also cancels superseded runs, preventing stale commits from being deployed after newer ones.
+The deployment job is protected by the GitHub `production` environment and repository secrets. It uses a dedicated SSH identity and verified `known_hosts`, builds and validates the multi-stage images on GitHub, transfers the immutable image bundle to the server, and starts it with `--no-build`. The existing application stays online while the bundle is transferred and loaded. Deployment then waits for PostgreSQL, migrations, and the application to become healthy before verifying `/api/health`. GitHub Actions concurrency also cancels superseded runs, preventing stale commits from being deployed after newer ones.
 
 Browser-based Playwright scenarios remain available as a separate local/pre-release suite because they require an isolated seeded environment; the CI quality gate itself runs deterministic unit, API, and real-database integration tests plus the production build.
 
@@ -240,6 +240,8 @@ Integration and local E2E suites use the isolated `postgres_test` service on por
 The production application is available at **[https://behgamannava.ir](https://behgamannava.ir)**. It runs on a VPS behind an HTTPS reverse proxy, with a multi-stage, non-root Docker image and Docker Compose services for PostgreSQL, migrations, seeding, and Next.js. The setup includes persistent database and upload volumes, service dependency health checks, an optimized standalone build, and an automated GitHub Actions deployment job.
 
 Production releases are intentionally ordered: PostgreSQL must become healthy, migrations must complete successfully, and only then may the application start. A failed quality check, build, migration, container health check, or final HTTP smoke test stops the pipeline instead of reporting a successful deployment.
+
+The automated workflow builds Docker images on GitHub and never runs `npm ci` or `next build` on the VPS. The following build command is only for a manual/local production simulation:
 
 ```bash
 docker compose --env-file .env.production -f compose.prod.yml up -d --build --wait

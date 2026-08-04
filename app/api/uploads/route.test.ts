@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { auth } from "@/shared/auth/auth";
+import {
+  InvalidImageError,
+  optimizeUploadedImage,
+} from "@/shared/images/optimize-uploaded-image";
 import { saveFile } from "@/shared/storage/local-storage";
 import { reportUnexpectedError } from "@/shared/errors/report-error";
 import { POST } from "./route";
@@ -12,12 +16,25 @@ vi.mock("@/shared/storage/local-storage", () => ({
   saveFile: vi.fn(),
 }));
 
+vi.mock("@/shared/images/optimize-uploaded-image", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("@/shared/images/optimize-uploaded-image")
+    >();
+
+  return {
+    ...actual,
+    optimizeUploadedImage: vi.fn(),
+  };
+});
+
 vi.mock("@/shared/errors/report-error", () => ({
   reportUnexpectedError: vi.fn(),
 }));
 
 type Session = Awaited<ReturnType<typeof auth>>;
 const authMock = vi.mocked(auth);
+const optimizeUploadedImageMock = vi.mocked(optimizeUploadedImage);
 const saveFileMock = vi.mocked(saveFile);
 const reportUnexpectedErrorMock = vi.mocked(reportUnexpectedError);
 
@@ -39,6 +56,8 @@ function makeFile(sizeBytes: number, type = "image/png", name = "test.png") {
 describe("POST /api/uploads", () => {
   beforeEach(() => {
     authMock.mockReset();
+    optimizeUploadedImageMock.mockReset();
+    optimizeUploadedImageMock.mockImplementation(async (buffer) => buffer);
     saveFileMock.mockReset();
     reportUnexpectedErrorMock.mockReset();
   });
@@ -142,7 +161,7 @@ describe("POST /api/uploads", () => {
     expect(body.success).toBe(true);
     expect(saveFileMock).toHaveBeenCalledWith(
       expect.objectContaining({ length: exactlyFiveMb }),
-      "image/png",
+      "image/webp",
     );
   });
 
@@ -178,6 +197,25 @@ describe("POST /api/uploads", () => {
       data: { imageKey: "generated-key.png" },
     });
     expect(saveFileMock).toHaveBeenCalledWith(expect.any(Buffer), "image/webp");
+  });
+
+  it("rejects content that cannot be decoded as an image", async () => {
+    authMock.mockResolvedValue(AUTHENTICATED_SESSION);
+    optimizeUploadedImageMock.mockRejectedValue(new InvalidImageError());
+
+    const formData = new FormData();
+    formData.append("file", makeFile(1024, "image/png", "fake.png"));
+
+    const response = await POST(makeRequest(formData));
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      success: false,
+      code: "VALIDATION_ERROR",
+      message: "فایل انتخاب‌شده تصویر معتبر و قابل پردازشی نیست",
+    });
+    expect(saveFileMock).not.toHaveBeenCalled();
+    expect(reportUnexpectedErrorMock).not.toHaveBeenCalled();
   });
 
   it("returns 500 STORAGE_ERROR and reports the error when saving fails", async () => {

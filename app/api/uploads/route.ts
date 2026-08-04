@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 import type { UploadResponse } from "@/features/product/types";
 import { auth } from "@/shared/auth/auth";
 import { reportUnexpectedError } from "@/shared/errors/report-error";
+import {
+  InvalidImageError,
+  OPTIMIZED_IMAGE_MIME_TYPE,
+  optimizeUploadedImage,
+} from "@/shared/images/optimize-uploaded-image";
 import { saveFile } from "@/shared/storage/local-storage";
 
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -79,15 +84,30 @@ async function handleUpload(request: Request) {
 
   try {
     const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const originalBuffer = Buffer.from(arrayBuffer);
+    const optimizedBuffer = await optimizeUploadedImage(originalBuffer);
 
-    const imageKey = await saveFile(buffer, file.type);
+    const imageKey = await saveFile(
+      optimizedBuffer,
+      OPTIMIZED_IMAGE_MIME_TYPE,
+    );
 
     return NextResponse.json({
       success: true,
       data: { imageKey },
     } satisfies UploadResponse);
   } catch (error) {
+    if (error instanceof InvalidImageError) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "VALIDATION_ERROR",
+          message: error.message,
+        } satisfies UploadResponse,
+        { status: 400 },
+      );
+    }
+
     reportUnexpectedError(error);
 
     return NextResponse.json(

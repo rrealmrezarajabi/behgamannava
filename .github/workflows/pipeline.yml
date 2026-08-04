@@ -55,15 +55,71 @@ jobs:
       - name: Verify standalone image optimizer
         run: npm run verify:standalone-image
 
+  package:
+    name: Build deployment images
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build migrator image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: migrator
+          load: true
+          tags: behgamannava:migrator-${{ github.sha }}
+          cache-from: type=gha,scope=deployment-migrator
+          cache-to: type=gha,mode=max,scope=deployment-migrator
+
+      - name: Build application image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: runner
+          load: true
+          tags: behgamannava:app-${{ github.sha }}
+          cache-from: type=gha,scope=deployment-app
+          cache-to: type=gha,mode=max,scope=deployment-app
+
+      - name: Bundle deployment images
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+        run: |
+          docker save \
+            "behgamannava:migrator-${GITHUB_SHA}" \
+            "behgamannava:app-${GITHUB_SHA}" \
+            | gzip -1 > deployment-images.tar.gz
+
+      - name: Upload deployment images
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-images-${{ github.sha }}
+          path: deployment-images.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
   deploy:
     name: Deploy main to production
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
-    needs: quality
+    needs: [quality, package]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
 
     steps:
+      - name: Download deployment images
+        uses: actions/download-artifact@v5
+        with:
+          name: deployment-images-${{ github.sha }}
+
       - name: Configure SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -74,7 +130,22 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
 
-      - name: Deploy with Docker Compose
+      - name: Transfer deployment images
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          DEPLOY_PORT="${DEPLOY_PORT:-22}"
+          scp \
+            -P "$DEPLOY_PORT" \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=4 \
+            deployment-images.tar.gz \
+            "$DEPLOY_USER@$DEPLOY_HOST:/tmp/behgamannava-${GITHUB_SHA}.tar.gz"
+
+      - name: Deploy prebuilt images with Docker Compose
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
@@ -82,5 +153,23 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           DEPLOY_PORT="${DEPLOY_PORT:-22}"
-          ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd '$DEPLOY_PATH' && git fetch origin main && git checkout main && git pull --ff-only origin main && docker compose --env-file .env.production -f compose.prod.yml up -d --build --wait && curl --fail --silent --show-error http://127.0.0.1:3000/api/health"
+          REMOTE_BUNDLE="/tmp/behgamannava-${GITHUB_SHA}.tar.gz"
+          APP_IMAGE="behgamannava:app-${GITHUB_SHA}"
+          MIGRATOR_IMAGE="behgamannava:migrator-${GITHUB_SHA}"
+
+          ssh \
+            -p "$DEPLOY_PORT" \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=4 \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "set -eu; \
+            trap 'rm -f \"$REMOTE_BUNDLE\"' EXIT; \
+            cd '$DEPLOY_PATH'; \
+            git fetch origin main; \
+            git checkout main; \
+            git pull --ff-only origin main; \
+            docker load --input '$REMOTE_BUNDLE'; \
+            APP_IMAGE='$APP_IMAGE' MIGRATOR_IMAGE='$MIGRATOR_IMAGE' \
+              docker compose --env-file .env.production -f compose.prod.yml up -d --no-build --wait; \
+            curl --fail --silent --show-error http://127.0.0.1:3000/api/health"

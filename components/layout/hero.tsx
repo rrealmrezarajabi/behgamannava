@@ -102,7 +102,7 @@ export function Hero() {
           <div className="absolute -inset-4 -z-10 rounded-[32px] bg-[radial-gradient(ellipse,var(--brand-primary)_0%,transparent_72%)] opacity-16" />
           <div className="relative aspect-4/3 overflow-hidden rounded-3xl border border-(--public-border-strong) bg-(--public-surface)">
             <Image
-              src="/hero-1.png"
+              src="/hero-1.webp"
               alt="کارشناس در حال نصب و پیکربندی تجهیزات شبکه"
               fill
               className="object-cover object-center"
