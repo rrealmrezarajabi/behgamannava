@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Sharp loads libvips through a platform package at runtime. Next's file
+  // tracer does not currently detect the shared library inside that package,
+  // which makes the production image optimizer silently fall back to serving
+  // the original images. Include the native runtime explicitly.
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/@img/sharp-libvips-*/lib/**/*"],
+  },
   ...(process.env.NEXT_DIST_DIR
     ? { distDir: process.env.NEXT_DIST_DIR }
     : undefined),

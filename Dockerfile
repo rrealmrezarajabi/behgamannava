@@ -41,6 +41,14 @@ COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
+# Keep the complete platform-specific Sharp runtime. This is intentionally
+# copied after the standalone output because Next's file tracer can omit the
+# libvips shared library and otherwise disable image optimization at runtime.
+COPY --from=dependencies --chown=node:node /app/node_modules/sharp ./node_modules/sharp
+COPY --from=dependencies --chown=node:node /app/node_modules/@img ./node_modules/@img
+
+RUN node -e "const sharp = require('sharp'); sharp({ create: { width: 1, height: 1, channels: 4, background: '#000000' } }).webp().toBuffer().catch((error) => { console.error(error); process.exit(1) })"
+
 RUN mkdir -p /app/storage/uploads && chown -R node:node /app/storage
 
 USER node

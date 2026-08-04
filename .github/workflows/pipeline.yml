@@ -52,6 +52,9 @@ jobs:
           UPSTASH_REDIS_REST_TOKEN: ci-only-token
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
+      - name: Verify standalone image optimizer
+        run: npm run verify:standalone-image
+
   deploy:
     name: Deploy main to production
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
