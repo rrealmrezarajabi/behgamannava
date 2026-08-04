@@ -66,7 +66,7 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="w-full border-border bg-card shadow-2xl shadow-slate-950/30">
+    <Card className="relative w-full border-border bg-card shadow-[0_24px_80px_rgba(8,6,20,0.42)]">
       <CardHeader className="gap-2 text-center">
         <p className="text-sm font-semibold text-highlight">
           بهگامان نواگستر صبا

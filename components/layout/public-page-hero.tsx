@@ -31,7 +31,7 @@ export function PublicPageHero({
   const Icon = icons[kind];
 
   return (
-    <section className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#07111F_0%,#0B1628_52%,#102A56_100%)] py-16 sm:py-24">
+    <section className="relative isolate overflow-hidden border-b border-(--public-border) bg-[linear-gradient(135deg,#090718_0%,#100C25_58%,#1B1438_100%)] py-20 sm:py-28">
       <motion.div
         aria-hidden="true"
         className="absolute -left-28 top-10 h-64 w-64 rounded-full border border-(--public-border-strong) opacity-30"
@@ -41,12 +41,12 @@ export function PublicPageHero({
       />
       <motion.div
         aria-hidden="true"
-        className="absolute bottom-0 right-0 h-px w-full bg-[linear-gradient(90deg,transparent,rgba(96,165,250,0.55),transparent)]"
+        className="absolute bottom-0 right-0 h-px w-full bg-[linear-gradient(90deg,transparent,rgba(196,181,253,0.42),transparent)]"
         initial={reduceMotion ? false : { scaleX: 0, opacity: 0 }}
         animate={{ scaleX: 1, opacity: 1 }}
         transition={{ duration: 0.9, ease: smoothEase }}
       />
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <motion.div
           className="max-w-3xl"
           initial={reduceMotion ? false : "hidden"}
@@ -54,7 +54,7 @@ export function PublicPageHero({
           variants={pageHeroContainer}
         >
           <motion.div
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-(--public-border-strong) bg-[rgba(16,28,47,0.72)] px-3 py-2 text-sm font-medium text-(--public-text-secondary) shadow-[0_1px_2px_rgba(0,0,0,0.28)] backdrop-blur"
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-(--public-border-strong) bg-(--public-surface) px-3.5 py-2 text-sm font-medium text-(--public-text-secondary)"
             variants={pageHeroItem}
           >
             <Icon className="size-4 text-(--brand-highlight)" />

@@ -77,7 +77,7 @@ export function DataPagination({
     ? "border-transparent text-(--public-text-secondary) hover:border-(--public-border-strong) hover:bg-(--public-surface-hover) hover:text-(--public-text-primary)"
     : undefined;
   const activeClassName = isPublic
-    ? "border-(--brand-highlight) bg-[rgba(37,99,235,0.14)] text-(--brand-highlight)"
+    ? "border-(--brand-highlight) bg-(--brand-soft) text-(--brand-highlight)"
     : undefined;
   const disabledClassName =
     "pointer-events-none opacity-40";

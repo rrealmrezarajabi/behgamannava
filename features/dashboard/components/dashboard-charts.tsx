@@ -55,12 +55,12 @@ const productChartConfig = {
 } satisfies ChartConfig;
 
 const categoryColors = [
-  "#60a5fa",
-  "#93c5fd",
-  "#3b82f6",
-  "#bfdbfe",
-  "#7db3ff",
-  "#5b8def",
+  "#c4b5fd",
+  "#a78bfa",
+  "#8b5cf6",
+  "#7c3aed",
+  "#6d28d9",
+  "#ddd6fe",
 ] as const;
 
 export function DashboardCharts({

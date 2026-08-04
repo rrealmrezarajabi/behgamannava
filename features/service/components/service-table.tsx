@@ -15,14 +15,14 @@ import { UpdateServiceDialog } from "./update-service-dialog";
 export function ServiceTable({ services }: ServiceTableProps) {
   if (services.length === 0) {
     return (
-      <div className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
+      <div className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground">
         هنوز هیچ خدمتی ثبت نشده است.
       </div>
     );
   }
 
   return (
-    <div className="rounded-md border max-lg:border-0">
+    <div className="overflow-hidden rounded-xl border bg-card max-lg:border-0 max-lg:bg-transparent">
       <Table className="admin-responsive-table table-fixed">
         <colgroup>
           <col className="w-[70%]" />

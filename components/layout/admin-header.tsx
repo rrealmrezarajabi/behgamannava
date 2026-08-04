@@ -11,7 +11,7 @@ export function AdminHeader({ username }: { username: string }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 flex h-18 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-17 items-center justify-between border-b border-border bg-[var(--admin-panel)] px-4 sm:px-6 lg:px-8">
       <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
         <SheetTrigger
           render={
@@ -47,7 +47,7 @@ export function AdminHeader({ username }: { username: string }) {
             {username}
           </span>
           <Avatar className="size-9 border border-border">
-            <AvatarFallback className="bg-muted text-sm text-foreground">
+            <AvatarFallback className="bg-primary/12 text-sm text-[var(--brand-highlight)]">
               {username.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>

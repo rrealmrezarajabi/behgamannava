@@ -169,7 +169,7 @@ export function ContactMessageForm() {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="h-12 w-full rounded-xl bg-(--brand-primary) text-white shadow-[0_16px_48px_rgba(37,99,235,0.22)] hover:bg-(--brand-primary-hover) focus-visible:ring-(--brand-focus-ring)"
+        className="h-12 w-full rounded-xl bg-(--brand-primary) text-white hover:bg-(--brand-primary-hover) active:bg-(--brand-primary-active) focus-visible:ring-(--brand-focus-ring)"
       >
         {isSubmitting ? (
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />

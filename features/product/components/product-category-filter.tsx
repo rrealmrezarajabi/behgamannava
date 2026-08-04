@@ -50,7 +50,7 @@ export function ProductCategoryFilter({
   }
 
   return (
-    <aside className="min-w-0 rounded-lg border border-(--public-border) bg-(--public-surface) p-3 shadow-[0_1px_2px_rgba(0,0,0,0.28)]">
+    <aside className="min-w-0 rounded-xl border border-(--public-border) bg-(--public-surface) p-4">
       <div className="mb-3 flex items-center gap-2 px-1">
         <ListFilter className="size-4 text-(--brand-highlight)" />
         <h2 className="text-sm font-bold text-(--public-text-primary)">
@@ -73,9 +73,9 @@ export function ProductCategoryFilter({
               href={getCategoryHref(category.slug)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex h-9 min-w-[120px] max-w-[168px] shrink-0 items-center justify-between gap-2 rounded-md border border-(--public-border) bg-(--public-bg-alt) px-2.5 text-sm font-semibold text-(--public-text-secondary) transition-colors hover:border-(--brand-highlight) hover:bg-[#172338] hover:text-(--public-text-primary) focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-(--brand-focus-ring) lg:w-full lg:max-w-none lg:shrink",
+                "flex h-10 min-w-[120px] max-w-[168px] shrink-0 items-center justify-between gap-2 rounded-lg border border-(--public-border) bg-(--public-bg-alt) px-3 text-sm font-semibold text-(--public-text-secondary) transition-colors hover:border-(--brand-highlight) hover:bg-(--public-surface-hover) hover:text-(--public-text-primary) focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-(--brand-focus-ring) lg:w-full lg:max-w-none lg:shrink",
                 isActive &&
-                  "border-(--brand-highlight) bg-[rgba(37,99,235,0.14)] text-(--brand-highlight)",
+                  "border-(--brand-highlight) bg-(--brand-soft) text-(--brand-highlight)",
               )}
             >
               <span className="flex min-w-0 items-center gap-2">

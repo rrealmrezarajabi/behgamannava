@@ -45,13 +45,13 @@ export function Navbar() {
 
   return (
     <motion.header
-      className="sticky top-0 z-40 border-b border-(--public-border) bg-[rgba(7,17,31,0.86)] backdrop-blur-2xl"
+      className="sticky top-0 z-40 border-b border-(--public-border) bg-[rgba(9,7,24,0.9)] backdrop-blur-xl"
       initial={reduceMotion ? false : { y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.55, ease: smoothEase }}
     >
       <motion.div
-        className="mx-auto flex h-18 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-18 w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10"
         initial={reduceMotion ? false : "hidden"}
         animate="visible"
         variants={navbarContainer}
@@ -71,7 +71,7 @@ export function Navbar() {
         </motion.div>
 
         <motion.nav
-          className="hidden items-center gap-5 md:flex"
+          className="hidden h-full items-center gap-6 md:flex"
           aria-label="ناوبری اصلی"
           variants={navbarContainer}
         >
@@ -87,7 +87,7 @@ export function Navbar() {
                 variant="ghost"
                 size="sm"
                 className={cn(
-                  "relative isolate overflow-hidden rounded-xl px-4 text-(--public-text-secondary) duration-150 ease-out hover:bg-[rgba(148,163,184,0.10)] hover:text-(--public-text-primary) focus-visible:ring-(--brand-focus-ring)",
+                  "relative isolate h-full overflow-visible rounded-none px-2 text-(--public-text-secondary) duration-150 ease-out hover:bg-transparent hover:text-(--public-text-primary) focus-visible:ring-(--brand-focus-ring)",
                   isActive &&
                     "text-(--brand-highlight) hover:text-(--brand-highlight)",
                 )}
@@ -96,7 +96,7 @@ export function Navbar() {
                 {isActive ? (
                   <motion.span
                     layoutId="public-navbar-active"
-                    className="absolute inset-0 -z-10 rounded-xl bg-[rgba(37,99,235,0.14)]"
+                    className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-(--brand-primary)"
                     transition={{
                       duration: 0.18,
                       ease: smoothEase,
@@ -125,7 +125,7 @@ export function Navbar() {
           >
             <Button
               size="sm"
-              className="h-9 gap-2 rounded-xl bg-(--brand-primary) px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-(--brand-primary-hover) focus-visible:ring-(--brand-focus-ring)"
+              className="h-10 gap-2 rounded-xl bg-(--brand-primary) px-4 text-white hover:bg-(--brand-primary-hover) active:bg-(--brand-primary-active) focus-visible:ring-(--brand-focus-ring)"
               render={<Link href="/contact" />}
             >
               <MessageCircle className="size-4" aria-hidden="true" />
@@ -153,8 +153,9 @@ export function Navbar() {
               transition={{ duration: 0.12, ease: "easeOut" }}
             >
               <Button
+                variant="outline"
                 size="sm"
-                className="h-9 gap-2 rounded-xl bg-(--brand-primary) px-4 text-white shadow-[0_16px_48px_rgba(37,99,235,0.18)] hover:bg-(--brand-primary-hover) focus-visible:ring-(--brand-focus-ring)"
+                className="h-10 gap-2 rounded-xl border-(--public-border-strong) px-4 text-(--public-text-primary) hover:border-(--brand-highlight) hover:bg-(--brand-soft) focus-visible:ring-(--brand-focus-ring)"
                 render={<Link href="/admin" />}
               >
                 <LayoutDashboard className="size-4" aria-hidden="true" />
@@ -172,7 +173,7 @@ export function Navbar() {
                 <Button
                   variant="outline"
                   size="icon-sm"
-                  className="border-(--public-border-strong) text-(--public-text-primary) hover:bg-[rgba(148,163,184,0.10)] md:hidden"
+                  className="border-(--public-border-strong) text-(--public-text-primary) hover:bg-(--brand-soft) md:hidden"
                   aria-label="باز کردن منو"
                 />
               }
@@ -210,7 +211,7 @@ export function Navbar() {
                         className={cn(
                           "block rounded-xl px-3 py-3 text-sm font-medium text-(--public-text-secondary) transition-colors hover:bg-(--public-surface-hover) hover:text-(--public-text-primary)",
                           isActive &&
-                            "bg-[rgba(37,99,235,0.14)] text-(--brand-highlight)",
+                            "bg-(--brand-soft) text-(--brand-highlight)",
                         )}
                         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                       >
