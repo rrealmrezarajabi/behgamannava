@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export function PublicCta() {
   return (
-    <section className="bg-(--public-bg) px-4 pb-20 sm:px-6 sm:pb-28 lg:px-10">
+    <section className="bg-(--public-bg) px-4 pt-8 pb-20 sm:px-6 sm:pt-12 sm:pb-28 lg:px-10">
       <div className="relative mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-8 overflow-hidden rounded-3xl border border-(--public-border-strong) bg-(--public-surface-elevated) px-7 py-10 sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:px-14">
         <div
           aria-hidden="true"
