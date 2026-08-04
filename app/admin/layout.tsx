@@ -17,13 +17,13 @@ export default async function AdminLayout({
 
   return (
     <div className="dark flex min-h-screen bg-background text-foreground" dir="rtl">
-      <aside className="hidden w-[280px] border-l border-sidebar-border bg-sidebar md:block">
+      <aside className="hidden w-[272px] shrink-0 border-l border-sidebar-border bg-sidebar md:block">
         <AdminSidebar />
       </aside>
 
       <div className="flex flex-1 flex-col">
         <AdminHeader username={session.user.name ?? "ادمین"} />
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">{children}</main>
       </div>
     </div>
   );

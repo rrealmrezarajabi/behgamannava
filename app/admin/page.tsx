@@ -65,7 +65,7 @@ export default async function AdminDashboard() {
   ] as const;
 
   return (
-    <div className="mx-auto max-w-375 space-y-6">
+    <div className="mx-auto max-w-[1500px] space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold">داشبورد</h1>
@@ -89,7 +89,7 @@ export default async function AdminDashboard() {
           <Card
             key={item.title}
             className={cn(
-              "relative transition-colors hover:border-primary/35",
+              "relative transition-colors hover:border-[var(--admin-border-strong)] hover:bg-[var(--admin-panel-elevated)]",
               item.highlighted && "border-primary/35",
             )}
           >

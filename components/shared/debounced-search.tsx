@@ -109,7 +109,7 @@ export function DebouncedSearch({
 
       <span
         className={cn(
-          "pointer-events-none absolute inset-y-0 start-3 z-10 flex items-center",
+          "pointer-events-none absolute inset-y-0 inset-s-3 z-10 flex items-center",
           isPublic
             ? "text-(--public-text-muted)"
             : "text-muted-foreground",

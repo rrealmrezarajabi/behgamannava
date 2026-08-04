@@ -15,15 +15,15 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps = {}) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex h-full flex-col gap-6 p-6">
-      <div className="space-y-1 border-b border-sidebar-border pb-6">
+    <nav className="flex h-full flex-col gap-6 p-5">
+      <div className="space-y-1 border-b border-sidebar-border px-2 pb-5 pt-1">
         <p className="text-lg font-semibold text-sidebar-foreground">
           بهگامان نواگستر صبا
         </p>
         <p className="text-xs text-muted-foreground">پنل مدیریت</p>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         {adminNavItems.map((item) => {
           const isActive =
             item.href === "/admin"
@@ -36,9 +36,9 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps = {}) {
               href={item.href}
               onClick={onNavigate}
               className={cn(
-                "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+                "relative flex h-11 items-center gap-3 overflow-hidden rounded-lg px-3 text-sm font-medium transition-colors before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-transparent",
                 isActive
-                  ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm shadow-primary/20"
+                  ? "bg-primary/14 text-[#ede9fe] before:bg-primary [&_svg]:text-[#c4b5fd]"
                   : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               )}
             >
@@ -49,7 +49,7 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps = {}) {
         })}
       </div>
 
-      <div className="mt-auto space-y-2 border-t border-sidebar-border pt-4">
+      <div className="mt-auto space-y-1.5 border-t border-sidebar-border pt-4">
         <Link
           href="/"
           onClick={onNavigate}

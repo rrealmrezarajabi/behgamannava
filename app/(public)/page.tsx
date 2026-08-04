@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { Hero } from "@/components/layout/hero";
+import { PublicCta } from "@/components/layout/public-cta";
 import { getFeaturedProducts, PublicProductGrid } from "@/features/product";
 import { getServices, PublicServiceGrid } from "@/features/service";
 
@@ -26,8 +27,9 @@ export default async function HomePage() {
         <PublicServiceGrid services={services} limit={3} showViewAll />
       ) : null}
       {products.length > 0 ? (
-        <PublicProductGrid products={products} showViewAll />
+        <PublicProductGrid products={products} limit={3} showViewAll />
       ) : null}
+      <PublicCta />
     </>
   );
 }

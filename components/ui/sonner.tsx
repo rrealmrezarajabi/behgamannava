@@ -54,14 +54,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "!border-[#334155] !bg-[#1E293B] !text-white text-sm shadow-2xl shadow-slate-950/30 data-[type=success]:!border-[#16A34A]/70 data-[type=error]:!border-[#DC2626]/70 data-[type=warning]:!border-[#FACC15]/70 data-[type=info]:!border-[#2563EB]/70 data-[type=loading]:!border-[#2563EB]/70",
-          title: "!font-medium !text-white",
-          description: "!text-[#CBD5E1]",
-          success: "!text-[#16A34A]",
-          error: "!text-[#DC2626]",
-          warning: "!text-[#FACC15]",
-          info: "!text-[#60A5FA]",
-          loading: "!text-[#60A5FA]",
+            "!border-[var(--admin-border-strong)] !bg-[var(--admin-panel-elevated)] !text-[var(--admin-text-primary)] text-sm shadow-xl shadow-[#080614]/30 data-[type=success]:!border-[#22C55E]/70 data-[type=error]:!border-[#EF4444]/70 data-[type=warning]:!border-[#F59E0B]/70 data-[type=info]:!border-[#8B5CF6]/70 data-[type=loading]:!border-[#8B5CF6]/70",
+          title: "!font-medium !text-[var(--admin-text-primary)]",
+          description: "!text-[var(--admin-text-secondary)]",
+          success: "!text-[#22C55E]",
+          error: "!text-[#EF4444]",
+          warning: "!text-[#F59E0B]",
+          info: "!text-[#C4B5FD]",
+          loading: "!text-[#C4B5FD]",
         },
       }}
       {...props}

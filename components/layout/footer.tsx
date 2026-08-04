@@ -32,7 +32,7 @@ export function Footer() {
       viewport={{ once: true, amount: 0.18 }}
       variants={footerContainer}
     >
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-14 sm:px-6 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr_0.9fr_1.1fr]">
           <motion.div variants={footerItem}>
             <Link href="/" className="inline-flex items-center">

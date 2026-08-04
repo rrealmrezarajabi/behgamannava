@@ -16,15 +16,15 @@ export function HeroProfileCard() {
       }
     >
       <motion.div
-        className="group rounded-2xl border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-md transition-all duration-500 hover:border-blue-400/40 hover:bg-white/15 hover:shadow-blue-500/20"
+        className="group rounded-2xl border border-(--public-border) bg-(--public-surface) p-4 transition-colors duration-300 hover:border-(--public-border-strong) hover:bg-(--public-surface-elevated)"
         whileHover={reduceMotion ? undefined : { scale: 1.05 }}
       >
         <div className="flex items-center gap-4">
           <div className="relative shrink-0">
             <div className="animate-rotate-ring absolute inset-0 size-16 rounded-full opacity-50 transition-opacity duration-300 group-hover:opacity-100">
-              <div className="absolute inset-0 rounded-full border-2 border-transparent border-r-blue-500 border-t-blue-400" />
+              <div className="absolute inset-0 rounded-full border-2 border-transparent border-r-(--brand-primary) border-t-(--brand-highlight)" />
             </div>
-            <div className="relative size-16 overflow-hidden rounded-full border-2 border-white/30 shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:border-blue-400/60">
+            <div className="relative size-16 overflow-hidden rounded-full border-2 border-(--public-border-strong) transition-all duration-300 group-hover:scale-105 group-hover:border-(--brand-highlight)">
               <Image
                 src="/images/profile.webp"
                 alt="علی رجبی"
@@ -36,13 +36,13 @@ export function HeroProfileCard() {
           </div>
 
           <div className="min-w-0 flex-1 text-right">
-            <h3 className="mb-1 truncate text-lg font-bold text-white transition-colors duration-300 group-hover:text-blue-200">
+            <h3 className="mb-1 truncate text-lg font-bold text-(--public-text-primary) transition-colors duration-300 group-hover:text-(--brand-highlight)">
               علی رجبی
             </h3>
-            <p className="mb-0.5 text-sm font-medium text-blue-100 transition-colors duration-300 group-hover:text-blue-50">
+            <p className="mb-0.5 text-sm font-medium text-(--public-text-secondary) transition-colors duration-300">
               کارشناس ارشد مدیریت فناوری
             </p>
-            <p className="text-xs text-blue-200/80 transition-colors duration-300 group-hover:text-blue-100">
+            <p className="text-xs text-(--public-text-muted) transition-colors duration-300">
               مدیر فنی و طراح شبکه
             </p>
           </div>
