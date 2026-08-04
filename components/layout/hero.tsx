@@ -3,12 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowLeft,
-  Headphones,
-  Network,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowLeft, Headphones, Network, ShieldCheck } from "lucide-react";
 
 import {
   landingHeroContainer,
@@ -30,11 +25,11 @@ export function Hero() {
     <section className="relative isolate overflow-hidden bg-(--public-bg)">
       <div
         aria-hidden="true"
-        className="absolute -top-56 left-[44%] h-112 w-112 rounded-full bg-(--brand-primary) opacity-12 blur-3xl max-lg:hidden"
+        className="absolute -top-56 left-[44%] h-112 w-md rounded-full bg-(--brand-primary) opacity-12 blur-3xl max-lg:hidden"
       />
 
       <div
-        className="relative z-[2] mx-auto grid min-h-[760px] w-full max-w-[1440px] items-center gap-14 px-4 py-20 sm:px-6 lg:grid-cols-[minmax(0,0.88fr)_minmax(560px,1.12fr)] lg:px-10 lg:py-24"
+        className="relative z-2 mx-auto grid min-h-190 w-full max-w-360 items-center gap-14 px-4 py-20 sm:px-6 lg:grid-cols-[minmax(0,0.88fr)_minmax(560px,1.12fr)] lg:px-10 lg:py-24"
         dir="ltr"
       >
         <motion.div
@@ -53,7 +48,7 @@ export function Hero() {
           </motion.div>
 
           <motion.h1
-            className="mt-7 text-[2.7rem] font-bold leading-[1.35] tracking-[-0.025em] text-(--public-text-primary) sm:text-5xl lg:text-[3.7rem] lg:leading-[1.28]"
+            className="mt-7 text-[2.7rem] font-bold leading-[1.35] tracking-tight text-(--public-text-primary) sm:text-5xl lg:text-[3.7rem] lg:leading-[1.28]"
             variants={landingHeroItem}
           >
             فنی مهندسی <span className="text-(--brand-highlight)">بهگامان</span>
@@ -70,8 +65,8 @@ export function Hero() {
             className="mt-3 max-w-xl text-sm leading-7 text-(--public-text-secondary) sm:text-base sm:leading-8"
             variants={landingHeroItem}
           >
-            طراحی و پشتیبانی شبکه، سیستم‌های امنیتی و تعمیرات تجهیزات اداری؛
-            یک مسیر دقیق از مشاوره تا اجرای پایدار و پشتیبانی واقعی.
+            طراحی و پشتیبانی شبکه، سیستم‌های امنیتی و تعمیرات تجهیزات اداری؛ یک
+            مسیر دقیق از مشاوره تا اجرای پایدار و پشتیبانی واقعی.
           </motion.p>
 
           <motion.div
@@ -95,7 +90,6 @@ export function Hero() {
               دریافت مشاوره
             </Button>
           </motion.div>
-
         </motion.div>
 
         <motion.div
@@ -106,22 +100,19 @@ export function Hero() {
           variants={landingHeroImage}
         >
           <div className="absolute -inset-4 -z-10 rounded-[32px] bg-(--brand-primary) opacity-16 blur-3xl" />
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-(--public-border-strong) bg-(--public-surface)">
+          <div className="relative aspect-4/3 overflow-hidden rounded-3xl border border-(--public-border-strong) bg-(--public-surface)">
             <Image
-              src="/images/Hero/hero-1.webp"
+              src="/hero-1.webp"
               alt="کارشناس در حال نصب و پیکربندی تجهیزات شبکه"
               fill
-              className="object-cover object-center saturate-[0.82] [filter:hue-rotate(18deg)_saturate(.82)_contrast(1.04)]"
+              className="object-cover object-center saturate-[0.82] filter-[hue-rotate(18deg)_saturate(.82)_contrast(1.04)]"
               priority
               sizes="(min-width: 1024px) 54vw, 100vw"
             />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,7,24,0.04),rgba(30,18,58,0.28))]" />
           </div>
 
-          <div
-            className="mt-6 grid gap-3 sm:grid-cols-3"
-            dir="rtl"
-          >
+          <div className="mt-6 grid gap-3 sm:grid-cols-3" dir="rtl">
             {benefits.map((item) => (
               <div
                 key={item.label}
@@ -140,7 +131,7 @@ export function Hero() {
         focusable="false"
         viewBox="0 0 1440 360"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[70%] w-full opacity-95 max-sm:h-[38%] max-sm:opacity-55"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-[70%] w-full opacity-95 max-sm:h-[38%] max-sm:opacity-55"
       >
         <defs>
           <pattern
@@ -168,7 +159,11 @@ export function Hero() {
             width="124%"
             height="140%"
           >
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="blur" />
+            <feGaussianBlur
+              in="SourceGraphic"
+              stdDeviation="2.8"
+              result="blur"
+            />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />

@@ -205,6 +205,7 @@ export function Navbar() {
                   return (
                     <SheetClose
                       key={link.href}
+                      nativeButton={false}
                       render={<Link href={link.href} />}
                     >
                       <motion.span
@@ -235,7 +236,10 @@ export function Navbar() {
                 ) : null}
 
                 {showAdminLink ? (
-                  <SheetClose render={<Link href="/admin" />}>
+                  <SheetClose
+                    nativeButton={false}
+                    render={<Link href="/admin" />}
+                  >
                     <span className="flex items-center justify-center gap-2 rounded-xl bg-(--brand-primary) px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-(--brand-primary-hover)">
                       <LayoutDashboard className="size-4" aria-hidden="true" />
                       پنل مدیریت
