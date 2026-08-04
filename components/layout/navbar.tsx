@@ -45,7 +45,7 @@ export function Navbar() {
 
   return (
     <motion.header
-      className="sticky top-0 z-40 border-b border-(--public-border) bg-[rgba(9,7,24,0.9)] backdrop-blur-xl"
+      className="sticky top-0 z-40 border-b border-(--public-border-strong) bg-[rgba(16,12,37,0.96)] shadow-[0_8px_28px_rgba(9,7,24,0.14)] backdrop-blur-xl"
       initial={reduceMotion ? false : { y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.55, ease: smoothEase }}
