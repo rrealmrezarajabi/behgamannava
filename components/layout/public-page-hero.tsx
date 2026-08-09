@@ -46,7 +46,7 @@ export function PublicPageHero({
         animate={{ scaleX: 1, opacity: 1 }}
         transition={{ duration: 0.9, ease: smoothEase }}
       />
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-10">
         <motion.div
           className="max-w-3xl"
           initial={reduceMotion ? false : "hidden"}
